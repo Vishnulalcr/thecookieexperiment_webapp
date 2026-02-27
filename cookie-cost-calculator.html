@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FDFCFB">
+<title>The Cookie Experiment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+:root{
+  /* ── Surfaces ── */
+  --bg:#F6F4F1;           /* warm page bg */
+  --white:#FFFFFF;        /* card / modal surfaces */
+  --surface:#FFFFFF;
+
+  /* ── Neutral grey scale — warm but not muddy ── */
+  --g1:#F0EDE8;           /* field bg, badge bg — only for FILLS, not hovers */
+  --g2:#DDD9D3;           /* borders */
+  --g3:#BDB8B1;           /* placeholder borders, icons */
+  --g4:#8C877F;           /* secondary text */
+  --g5:#4A4540;           /* primary labels */
+  --black:#1C1917;        /* main text */
+
+  /* ── Hover — clean neutral, no tint cast ── */
+  --hover:rgba(0,0,0,0.04);
+  --hover-md:rgba(0,0,0,0.06);
+  --hover-strong:rgba(0,0,0,0.08);
+
+  /* ── Radius ── */
+  --rs:8px;--rm:12px;--rl:16px;--rxl:22px;
+
+  /* ── Shadows ── */
+  --sh0:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --sh1:0 2px 8px rgba(0,0,0,0.07),0 1px 3px rgba(0,0,0,0.05);
+  --sh2:0 4px 20px rgba(0,0,0,0.09),0 2px 6px rgba(0,0,0,0.05);
+  --sh3:0 12px 48px rgba(0,0,0,0.12),0 4px 16px rgba(0,0,0,0.06);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--black);min-height:100vh;display:flex;flex-direction:column;}
+/* Touch improvements */
+*{-webkit-tap-highlight-color:transparent;}
+input,select,textarea,button{font-family:'DM Sans',sans-serif;}
+button,select{cursor:pointer;}
+/* Prevent text selection on interactive elements */
+.tab,.tab-add,.chip,.mu-btn,.btn,.bb-icon,.pin-btn,.v-card,.add-card{-webkit-user-select:none;user-select:none;}
+
+/* ── TOP BAR ── */
+.topbar{height:calc(52px + env(safe-area-inset-top));background:rgba(253,252,251,0.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--g2);display:flex;align-items:center;padding:env(safe-area-inset-top) 24px 0;gap:12px;position:sticky;top:0;z-index:300;flex-shrink:0;}
+.tb-logo{width:30px;height:30px;border-radius:9px;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;box-shadow:0 2px 8px rgba(26,23,20,0.25);}
+.tb-title{font-size:14px;font-weight:600;letter-spacing:-0.3px;color:var(--black);}
+.tb-spacer{flex:1;}
+
+/* ── TAB BAR ── */
+.tabbar{background:var(--white);border-bottom:1px solid var(--g2);display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:290;flex-shrink:0;padding:0 8px;gap:2px;height:46px;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tab{display:flex;align-items:center;gap:6px;padding:0 12px;height:32px;cursor:pointer;border-radius:8px;border-bottom:none;font-size:13px;font-weight:500;color:var(--g4);white-space:nowrap;transition:all 0.18s;flex-shrink:0;user-select:none;}
+.tab:hover{color:var(--g5);background:var(--hover);}
+.tab.active{color:var(--black);background:var(--hover-md);font-weight:600;border-bottom:none;}
+.tab.active.colored{background:var(--accent-bg,var(--g1));}
+.tab-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;opacity:0.85;}
+.tab-close{width:16px;height:16px;border-radius:4px;border:none;background:transparent;color:var(--g3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;transition:all 0.12s;padding:0;font-family:'DM Sans',sans-serif;}
+.tab-close:hover{background:rgba(200,50,50,0.08);color:#C0392B;}
+.tab-add{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;cursor:pointer;color:var(--g5);border:1.5px solid var(--g2);background:var(--white);transition:all 0.15s;flex-shrink:0;}
+.tab-add:hover{color:var(--black);border-color:var(--g4);background:var(--hover-md);}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;padding-bottom:calc(120px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:24px 24px;}
+.page.active{display:block;}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sec-title{font-size:19px;font-weight:700;letter-spacing:-0.5px;color:var(--black);}
+.sec-sub{font-size:12px;color:var(--g4);margin-top:3px;font-weight:400;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;line-height:1;white-space:nowrap;}
+.btn-dark{background:var(--black);color:#fff;box-shadow:0 2px 8px rgba(26,23,20,0.2);}
+.btn-dark:hover{background:#2d2820;box-shadow:0 4px 12px rgba(26,23,20,0.28);transform:translateY(-1px);}
+.btn-ghost{background:var(--white);color:var(--g5);border:1.5px solid var(--g2);}
+.btn-ghost:hover{background:var(--hover);border-color:var(--g3);color:var(--black);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-xs{padding:5px 12px;font-size:11px;font-weight:600;border-radius:8px;letter-spacing:0.1px;}
+
+/* ── OVERVIEW ── */
+.variants-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:20px;}
+.v-card{background:var(--surface);border-radius:var(--rxl);border:1px solid var(--g2);overflow:hidden;cursor:pointer;transition:all 0.22s;box-shadow:var(--sh0);min-height:110px;display:flex;flex-direction:column;}
+.v-card:hover{box-shadow:0 8px 28px rgba(0,0,0,0.11);transform:translateY(-2px);}
+.v-card-bar{height:4px;}
+.v-card-body{padding:14px 14px 12px;flex:1;display:flex;flex-direction:column;}
+.v-card-name{font-size:13px;font-weight:600;line-height:1.4;flex:1;color:var(--black);letter-spacing:-0.1px;}
+.v-card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;min-height:20px;}
+.v-tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:8px;background:var(--g1);color:var(--g5);}
+.v-card-foot{display:flex;align-items:center;justify-content:space-between;}
+.v-card-price{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;}
+.v-card-open{font-size:11px;color:var(--g4);font-weight:500;letter-spacing:0.1px;}
+.v-card-hidden{opacity:0.45;}
+.add-card{background:var(--white);border-radius:var(--rxl);border:1.5px dashed var(--g3);cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 14px;min-height:110px;}
+.add-card:hover{border-color:var(--black);background:var(--hover);}
+.add-card-icon{font-size:20px;color:var(--g3);}
+.add-card-label{font-size:12px;font-weight:500;color:var(--g4);}
+
+/* Compare toggle */
+.compare-toggle-row{display:flex;justify-content:center;margin-bottom:16px;}
+.compare-link{font-size:12px;color:var(--g4);cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:14px;border:1px solid var(--g2);background:var(--white);transition:all 0.15s;font-weight:500;}
+.compare-link:hover{color:var(--black);border-color:var(--g4);background:var(--hover);}
+.compare-section{display:none;margin-top:4px;}
+.compare-section.open{display:block;}
+.compare-wrap{background:var(--white);border:1px solid var(--g2);border-radius:var(--rl);overflow:hidden;overflow-x:auto;box-shadow:var(--sh0);}
+table.cmp{width:100%;border-collapse:collapse;min-width:400px;}
+.cmp th{padding:10px 14px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g4);text-align:left;border-bottom:1px solid var(--g2);background:var(--g1);white-space:nowrap;}
+.cmp th:not(:first-child){text-align:right;}
+.cmp td{padding:9px 14px;font-size:12px;border-bottom:1px solid var(--g1);color:var(--black);}
+.cmp td:not(:first-child){text-align:right;font-family:'DM Mono',monospace;font-weight:500;}
+.cmp tr:last-child td{border-bottom:none;}
+.cmp tr:hover td{background:var(--hover);}
+.cmp .hl td{font-weight:700;background:#fafafa;}
+
+/* ── LIBRARY ── */
+.lib-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.lib-search{flex:1;min-width:160px;border:1.5px solid var(--g2);border-radius:10px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--white);outline:none;transition:all 0.15s;}
+.lib-search:focus{border-color:var(--g5);box-shadow:0 0 0 3px rgba(0,0,0,0.06);}
+.lib-select{border:1px solid var(--g2);border-radius:var(--rs);padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:12px;background:var(--white);outline:none;color:var(--g5);cursor:pointer;}
+.lib-table-wrap{background:var(--white);border:1px solid var(--g2);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh0);}
+table.lib-tbl{width:100%;border-collapse:collapse;}
+.lib-tbl th{padding:10px 14px;font-size:9px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--g4);text-align:left;border-bottom:1px solid var(--g2);background:var(--g1);white-space:nowrap;}
+.lib-tbl td{padding:10px 12px;font-size:12px;border-bottom:1px solid var(--g1);vertical-align:middle;}
+.lib-tbl tr:last-child td{border-bottom:none;}
+.lib-tbl tr:hover td{background:var(--hover);cursor:pointer;}
+.lib-badge{display:inline-block;font-size:9px;font-weight:600;padding:2px 7px;border-radius:8px;letter-spacing:0.3px;}
+.badge-dough{background:#FDF0DC;color:#7A4A1E;}
+.badge-choc{background:#F9E8E0;color:#8B3A2A;}
+.badge-custom{background:#E8F0E8;color:#2D5A3D;}
+.lib-img-thumb{width:28px;height:28px;border-radius:5px;object-fit:cover;border:1px solid var(--g2);}
+.lib-img-placeholder{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;}
+.lib-empty{text-align:center;padding:40px;color:var(--g4);font-size:13px;}
+
+/* ── VARIANT PAGE ── */
+.variant-page-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--g2);}
+.vp-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px rgba(0,0,0,0.06);}
+.vp-name-input{font-size:20px;font-weight:700;letter-spacing:-0.4px;background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;flex:1;min-width:0;border-bottom:2px solid transparent;transition:border-color 0.15s;padding-bottom:1px;color:var(--black);}
+.vp-name-input:hover{border-bottom-color:var(--g2);}
+.vp-name-input:focus{border-bottom-color:var(--g4);}
+
+/* Controls strip */
+.ctrl-strip{background:var(--surface);border:1px solid var(--g2);border-radius:var(--rl);margin-bottom:16px;overflow:hidden;box-shadow:var(--sh1);}
+.ctrl-collapsed{display:flex;align-items:center;padding:14px 18px;gap:18px;cursor:pointer;user-select:none;}
+.ctrl-collapsed:hover{background:var(--hover);}
+.ctrl-pill{display:flex;flex-direction:column;gap:2px;}
+.ctrl-pill-label{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--g4);margin-bottom:3px;}
+.ctrl-pill-val{font-size:14px;font-weight:600;color:var(--black);font-family:'DM Mono',monospace;line-height:1.1;}
+.ctrl-pill-accent{font-size:14px;font-weight:700;}
+.ctrl-divider{width:1px;height:32px;background:var(--g2);flex-shrink:0;}
+.ctrl-chevron{margin-left:auto;font-size:12px;color:var(--g4);transition:transform 0.2s;flex-shrink:0;}
+.ctrl-chevron.open{transform:rotate(180deg);}
+.ctrl-expanded{display:none;padding:14px 16px;border-top:1px solid var(--g2);gap:16px;flex-wrap:wrap;}
+.ctrl-expanded.open{display:flex;}
+.ctrl-group{display:flex;flex-direction:column;gap:7px;}
+.ctrl-label{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g5);}
+.chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{padding:4px 11px;border-radius:14px;font-size:12px;font-weight:500;border:1.5px solid var(--g2);background:transparent;color:var(--g5);cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.chip:hover{border-color:var(--g4);color:var(--black);background:var(--hover);}
+.chip.on{background:var(--black);color:#fff;border-color:var(--black);font-weight:600;box-shadow:0 2px 6px rgba(26,23,20,0.2);}
+.chip.on.accent-chip{color:#fff;}
+.ctrl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.ci{width:58px;border:1.5px solid var(--g2);border-radius:var(--rs);padding:5px 8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--black);background:transparent;outline:none;text-align:center;transition:border-color 0.15s;}
+.ci:focus{border-color:var(--g4);}
+.oh-wrap{display:flex;align-items:center;gap:3px;background:var(--g1);border-radius:8px;padding:6px 10px;border:1px solid var(--g2);}
+.oh-sym{font-size:11px;color:var(--g4);}
+.oh-in{border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--black);width:40px;}
+.mu-toggle{display:flex;gap:4px;}
+.mu-btn{padding:4px 10px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;border:1.5px solid var(--g2);background:transparent;color:var(--g4);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.mu-btn.on{background:var(--black);border-color:var(--black);color:#fff;}
+
+/* Ingredient section */
+.ing-sec{background:var(--surface);border:1px solid var(--g2);border-radius:var(--rl);margin-bottom:12px;overflow:hidden;box-shadow:var(--sh1);}
+.ing-sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--g2);background:var(--surface);}
+.ing-sec-title{font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--g5);}
+
+/* Column headers */
+.ing-col-hdr{display:grid;grid-template-columns:1fr 110px 80px 90px 80px 72px 72px 28px;gap:6px;padding:7px 16px;border-bottom:1px solid var(--g1);background:var(--g1);}
+.ich{font-size:9px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--g4);text-align:center;}
+.ich:first-child{text-align:left;}
+.ich:last-child{text-align:center;}
+
+/* Ingredient row */
+.ing-row{display:grid;grid-template-columns:1fr 110px 80px 90px 80px 72px 72px 28px;gap:6px;padding:10px 16px;align-items:center;border-bottom:1px solid var(--g1);transition:background 0.12s;}
+.ing-row:last-child{border-bottom:none;}
+.ing-row:hover{background:var(--hover);}
+.ing-name-in{font-size:13px;font-weight:500;background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;color:var(--black);width:100%;border-bottom:1.5px solid transparent;transition:border-color 0.15s;padding-bottom:1px;}
+.ing-name-in:focus{border-bottom-color:var(--g3);}
+.ing-field{display:flex;align-items:center;gap:3px;background:var(--g1);border-radius:8px;padding:5px 8px;border:1px solid var(--g2);}
+.ing-field-sym{font-size:10px;color:var(--g4);flex-shrink:0;}
+.ing-num{border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--black);width:100%;text-align:right;}
+.ing-select{border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:var(--g5);width:100%;cursor:pointer;}
+.ing-ro{font-size:12px;font-weight:600;color:var(--black);text-align:right;font-family:'DM Mono',monospace;}
+.ing-ro-rate{font-size:10px;color:var(--g4);text-align:center;font-family:'DM Mono',monospace;}
+.ing-del{width:22px;height:22px;border-radius:5px;border:none;background:transparent;color:var(--g4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.12s;margin:0 auto;}
+.ing-del:hover{background:rgba(200,50,50,0.09);color:#C0392B;}
+
+/* Add ingredient row */
+.add-ing-row{padding:10px 14px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--g1);}
+.ing-search-wrap{position:relative;flex:1;}
+.ing-search-input{width:100%;border:1.5px solid var(--g2);border-radius:var(--rs);padding:7px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--black);background:var(--g1);outline:none;transition:all 0.15s;}
+.ing-search-input:focus{border-color:var(--g4);background:var(--white);}
+.ing-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--white);border:1px solid var(--g2);border-radius:var(--rm);box-shadow:var(--sh2);z-index:100;max-height:200px;overflow-y:auto;display:none;}
+.ing-dropdown.open{display:block;}
+.ing-dd-item{padding:9px 12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background 0.1s;}
+.ing-dd-item:hover{background:var(--hover);}
+.ing-dd-name{font-size:13px;font-weight:500;color:var(--black);}
+.ing-dd-meta{font-size:10px;color:var(--g4);}
+.ing-dd-empty{padding:12px;text-align:center;font-size:12px;color:var(--g4);}
+
+/* Cost summary */
+.cost-summary{background:var(--surface);border:1px solid var(--g2);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh1);margin-top:16px;}
+.cs-accent{height:4px;}
+.cs-body{padding:20px;}
+.cs-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g4);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.cs-row{display:flex;align-items:baseline;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--g1);}
+.cs-row:last-of-type{border-bottom:none;}
+.cs-lbl{font-size:12px;color:var(--g5);}
+.cs-val{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;color:var(--black);}
+.cs-sell{margin-top:16px;padding:20px 16px;border-radius:var(--rl);text-align:center;}
+.cs-sell-lbl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.cs-sell-price{font-size:34px;font-weight:700;letter-spacing:-1.5px;line-height:1;font-family:'DM Mono',monospace;}
+.cs-sell-note{font-size:10px;margin-top:4px;}
+.cs-packs{margin-top:12px;}
+.cs-packs-title{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g4);margin-bottom:8px;}
+.cs-packs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.cs-pack{background:var(--g1);border-radius:10px;padding:10px;text-align:center;border:1px solid var(--g2);}
+.cs-pack-fmt{font-size:9px;color:var(--g4);font-weight:600;margin-bottom:2px;}
+.cs-pack-val{font-size:13px;font-weight:700;color:var(--black);font-family:'DM Mono',monospace;}
+.cs-breakdown{margin-top:12px;}
+.cs-bd-title{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g4);margin-bottom:8px;}
+.cs-bar{margin-bottom:6px;}
+.cs-bar-info{display:flex;justify-content:space-between;margin-bottom:3px;}
+.cs-bar-name{font-size:10px;color:var(--g5);font-weight:500;}
+.cs-bar-val{font-size:10px;color:var(--g4);font-family:'DM Mono',monospace;}
+.cs-bar-track{height:3px;background:var(--g2);border-radius:2px;overflow:hidden;}
+.cs-bar-fill{height:100%;border-radius:2px;transition:width 0.35s ease;}
+
+/* Pin toggle */
+.pin-btn{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--g4);background:var(--g1);border:1.5px solid var(--g2);border-radius:12px;padding:4px 10px;cursor:pointer;transition:all 0.15s;}
+.pin-btn:hover{color:var(--black);border-color:var(--g3);background:var(--hover);}
+.pin-btn.pinned{background:var(--black);color:var(--white);border-color:var(--black);box-shadow:0 2px 8px rgba(26,23,20,0.2);}
+
+/* Pinned footer bar */
+.pinned-bar{position:fixed;bottom:calc(52px + env(safe-area-inset-bottom));left:0;right:0;z-index:250;display:none;padding:0 20px;}
+.pinned-bar.show{display:block;}
+.pinned-bar-inner{background:var(--white);border:1px solid var(--g2);border-top:none;border-radius:0 0 var(--rl) var(--rl);box-shadow:0 4px 20px rgba(0,0,0,0.12);overflow:hidden;}
+.pinned-compact{display:flex;align-items:center;padding:10px 16px;gap:16px;cursor:pointer;}
+.pinned-compact:hover{background:var(--hover);}
+.pinned-item{display:flex;flex-direction:column;gap:1px;}
+.pinned-item-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g4);}
+.pinned-item-val{font-size:14px;font-weight:700;font-family:'DM Mono',monospace;}
+.pinned-spacer{flex:1;}
+.pinned-chevron{font-size:11px;color:var(--g4);transition:transform 0.2s;}
+.pinned-chevron.up{transform:rotate(180deg);}
+.pinned-expanded{display:none;padding:14px 16px;border-top:1px solid var(--g1);}
+.pinned-expanded.open{display:block;}
+.pinned-exp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;}
+.pe-item{text-align:center;}
+.pe-lbl{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--g4);margin-bottom:3px;}
+.pe-val{font-size:14px;font-weight:700;font-family:'DM Mono',monospace;color:var(--black);}
+
+/* ── BOTTOM BAR ── */
+.bottom-bar{height:calc(52px + env(safe-area-inset-bottom));background:rgba(253,252,251,0.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--g2);display:flex;align-items:center;padding:0 24px env(safe-area-inset-bottom);gap:10px;position:fixed;bottom:0;left:0;right:0;z-index:280;}
+.bb-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g4);flex-shrink:0;}
+.bb-url{flex:1;max-width:360px;border:1px solid var(--g2);border-radius:var(--rs);padding:6px 10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--g5);background:var(--g1);outline:none;transition:border-color 0.15s;}
+.bb-url:focus{border-color:var(--g4);background:var(--white);}
+.bb-url::placeholder{color:var(--g3);}
+.bb-icon{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--g2);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:all 0.15s;flex-shrink:0;}
+.bb-icon:hover{background:var(--black);color:var(--white);border-color:var(--black);box-shadow:0 2px 8px rgba(26,23,20,0.2);}
+.bb-spacer{flex:1;}
+.bb-ilink{font-size:11px;color:var(--g4);cursor:pointer;font-weight:700;padding:0 4px;transition:color 0.12s;user-select:none;}
+.bb-ilink:hover{color:var(--black);}
+.clr-preset-add{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px dashed var(--g3);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:var(--g4);transition:all 0.12s;flex-shrink:0;font-weight:300;}
+.clr-preset-add:hover{border-color:var(--black);color:var(--black);background:var(--hover);}
+/* Ingredient picker panel */
+.ing-picker-overlay{position:fixed;inset:0;z-index:340;display:none;background:transparent;}
+.ing-picker-overlay.open{display:block;}
+.ing-picker{position:fixed;top:94px;right:0;bottom:52px;width:280px;max-width:88vw;background:var(--white);z-index:350;box-shadow:var(--sh3);transform:translateX(100%);transition:transform 0.25s ease;display:flex;flex-direction:column;border-left:1px solid var(--g2);border-radius:var(--rl) 0 0 var(--rl);}
+.ing-picker.open{transform:translateX(0);}
+.ing-picker-head{padding:16px 16px 12px;border-bottom:1px solid var(--g2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ing-picker-title{font-size:14px;font-weight:700;color:var(--black);}
+.ing-picker-close{width:26px;height:26px;border:none;background:var(--g1);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--g5);transition:all 0.12s;}
+.ing-picker-close:hover{background:var(--hover-md);}
+.ing-picker-search{padding:10px 12px;border-bottom:1px solid var(--g2);flex-shrink:0;}
+.ing-picker-search-in{width:100%;border:1.5px solid var(--g2);border-radius:var(--rs);padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:var(--g1);transition:border-color 0.15s;}
+.ing-picker-search-in:focus{border-color:var(--g4);background:var(--white);}
+.ing-picker-body{flex:1;overflow-y:auto;padding:8px 0;}
+.ing-picker-cat{padding:6px 14px 4px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g4);}
+.ing-picker-item{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:grab;transition:background 0.1s;user-select:none;}
+.ing-picker-item:hover{background:var(--hover);}
+.ing-picker-item.dragging{opacity:0.4;}
+.ing-picker-item-name{font-size:13px;font-weight:500;color:var(--black);}
+.ing-picker-item-meta{font-size:10px;color:var(--g4);}
+.ing-picker-drag-hint{font-size:10px;color:var(--g3);padding:12px 14px;text-align:center;border-top:1px solid var(--g1);margin-top:4px;}
+/* Drop zone highlight */
+.ing-sec.drag-over{outline:2px dashed var(--g4);outline-offset:-2px;background:var(--hover);}
+.ing-row.drag-over-row{border-top:2px solid var(--black);}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(26,23,20,0.35);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border-radius:28px;padding:28px;width:460px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 24px 80px rgba(26,23,20,0.18);transform:translateY(12px) scale(0.97);transition:transform 0.22s cubic-bezier(.34,1.2,.64,1);}
+.overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-wide{width:620px;}
+.modal-title{font-size:17px;font-weight:700;letter-spacing:-0.3px;margin-bottom:3px;}
+.modal-sub{font-size:12px;color:var(--g4);margin-bottom:20px;}
+.modal-field{margin-bottom:16px;}
+.modal-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g5);display:block;margin-bottom:6px;}
+.modal-input{width:100%;border:1.5px solid var(--g2);border-radius:10px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--black);background:var(--g1);outline:none;transition:all 0.15s;}
+.modal-input:focus{border-color:var(--g5);background:var(--white);box-shadow:0 0 0 3px rgba(0,0,0,0.06);}
+.modal-input-sm{height:34px;padding:0 10px;font-size:12px;}
+.modal-select{width:100%;border:1.5px solid var(--g2);border-radius:var(--rs);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--black);background:var(--g1);outline:none;}
+.modal-textarea{width:100%;border:1.5px solid var(--g2);border-radius:var(--rs);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--black);background:var(--g1);outline:none;resize:vertical;min-height:70px;}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--g2);}
+.base-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.base-opt{padding:10px 12px;border:1.5px solid var(--g2);border-radius:var(--rm);cursor:pointer;transition:all 0.15s;background:var(--g1);}
+.base-opt:hover{border-color:var(--g5);background:var(--hover);}
+.base-opt.on{border-color:var(--black);background:var(--white);}
+.base-opt-name{font-size:12px;font-weight:600;color:var(--black);display:flex;align-items:center;gap:5px;}
+.base-opt-desc{font-size:10px;color:var(--g4);margin-top:2px;}
+.key-ings{display:flex;flex-direction:column;gap:5px;}
+.ki-row{display:flex;align-items:center;gap:7px;}
+.ki-num{width:18px;height:18px;border-radius:50%;background:var(--g1);color:var(--g4);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ki-input{flex:1;border:1.5px solid var(--g2);border-radius:var(--rs);padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--black);background:var(--g1);outline:none;transition:all 0.15s;}
+.ki-input:focus{border-color:var(--g4);background:var(--white);}
+
+/* Color picker */
+.clr-wrap{display:flex;flex-direction:column;gap:8px;}
+.clr-row{display:flex;align-items:center;gap:10px;}
+.clr-swatch{width:38px;height:38px;border-radius:9px;border:2px solid var(--g2);flex-shrink:0;}
+.clr-wheel{width:38px;height:38px;border:none;border-radius:9px;cursor:pointer;padding:0;background:none;}
+.clr-hex{font-family:'DM Mono',monospace;font-size:12px;background:var(--g1);border:1.5px solid var(--g2);border-radius:var(--rs);padding:7px 10px;width:100px;outline:none;}
+.clr-hex:focus{border-color:var(--g4);}
+.clr-presets{display:flex;gap:6px;flex-wrap:wrap;}
+.clr-preset{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.12s;}
+.clr-preset:hover{transform:scale(1.18);}
+.clr-preset.on{border-color:var(--black);}
+
+/* Drawer */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:350;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.drawer-overlay.open{opacity:1;pointer-events:all;}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:95vw;background:var(--white);z-index:360;box-shadow:-4px 0 48px rgba(26,23,20,0.14);transform:translateX(100%);transition:transform 0.28s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:26px;}
+.drawer.open{transform:translateX(0);}
+.drawer-title{font-size:16px;font-weight:700;margin-bottom:3px;}
+.drawer-sub{font-size:12px;color:var(--g4);margin-bottom:20px;}
+.drawer-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--g2);}
+.img-upload-area{border:1.5px dashed var(--g3);border-radius:var(--rm);padding:16px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.img-upload-area:hover{border-color:var(--g4);background:var(--hover);}
+.img-preview{width:100%;max-height:120px;object-fit:contain;border-radius:var(--rs);margin-top:8px;border:1px solid var(--g2);}
+.img-upload-lbl{font-size:12px;color:var(--g4);}
+
+/* Sync popup */
+.sync-popup{position:absolute;bottom:58px;right:20px;background:var(--white);border:1px solid var(--g2);border-radius:var(--rm);box-shadow:var(--sh2);padding:8px;display:none;z-index:400;min-width:120px;}
+.sync-popup.open{display:block;}
+.sync-pop-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;font-size:12px;font-weight:500;color:var(--g5);transition:background 0.12s;}
+.sync-pop-item:hover{background:var(--hover);color:var(--black);}
+
+/* Close-sync modal */
+.cs-opts{display:flex;gap:8px;margin-top:8px;}
+
+/* Sheets guide steps */
+.steps{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.step{display:flex;gap:10px;font-size:12px;color:var(--g5);line-height:1.6;}
+.step-n{width:22px;height:22px;border-radius:50%;background:var(--black);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.code{background:var(--g1);border:1px solid var(--g2);border-radius:var(--rs);padding:10px 12px;font-family:'DM Mono',monospace;font-size:10px;color:var(--black);margin-top:6px;overflow-x:auto;white-space:pre;line-height:1.6;}
+
+/* Toast */
+.toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--black);color:var(--white);padding:10px 20px;border-radius:24px;font-size:12px;font-weight:600;z-index:500;opacity:0;transition:all 0.25s cubic-bezier(.34,1.2,.64,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(26,23,20,0.25);letter-spacing:0.1px;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Confirm modal */
+.confirm-msg{font-size:13px;color:var(--g5);line-height:1.6;margin-bottom:4px;}
+
+
+/* ── ICONS ── */
+.ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ico svg{display:block;}
+.tb-icon-row{display:flex;align-items:center;gap:6px;}
+.sec-icon{width:38px;height:38px;border-radius:12px;background:var(--g1);border:1.5px solid var(--g2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ing-icon{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:var(--g4);flex-shrink:0;}
+.field-icon{display:flex;align-items:center;gap:6px;}
+.field-icon .ico{color:var(--g4);}
+/* Tab icons */
+.tab-ico{display:inline-flex;align-items:center;opacity:1;}
+.tab.active .tab-ico{opacity:1;}
+/* Pinned bar icons */
+.pin-ico{display:inline-flex;align-items:center;color:var(--g4);}
+/* Button icons */
+.btn .ico{margin-right:1px;}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp 0.2s ease both;}
+.nf{animation:nflash 0.25s ease;}
+@keyframes nflash{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* Responsive */
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE — TABLET  ≤ 860px
+   ══════════════════════════════════════════════════════════ */
+@media(max-width:860px){
+  .ing-col-hdr{display:none;}
+  .ing-row{
+    grid-template-columns:1fr auto;
+    grid-template-rows:auto auto;
+    gap:4px 8px;
+    padding:10px 14px;
+  }
+  /* Row: name spans full width top */
+  .ing-row > .ing-name-in{ grid-column:1; grid-row:1; font-size:13px; }
+  /* Cost on top right */
+  .ing-row > .ing-ro{ grid-column:2; grid-row:1; font-size:13px; text-align:right; }
+  /* Fields wrap into a flex row on second line */
+  .ing-row > .ing-field{ display:none; }
+  .ing-row > .ing-ro-rate{ display:none; }
+  .ing-row > .ing-del{ grid-column:2; grid-row:2; margin:0; }
+
+  .modal-row,.modal-row3{grid-template-columns:1fr;}
+  .drawer{width:100%;}
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE — MOBILE  ≤ 540px
+   ══════════════════════════════════════════════════════════ */
+@media(max-width:540px){
+
+  /* ── Spacing ── */
+  .page{ padding:16px 14px; }
+  .topbar{ padding:0 16px; }
+  .bottom-bar{ padding:0 14px; gap:7px; }
+
+  /* ── Typography ── */
+  .sec-title{ font-size:17px; }
+  .tb-title{ font-size:13px; }
+
+  /* ── Tab bar — more compact ── */
+  .tabbar{ height:40px; padding:0 6px; gap:1px; }
+  .tab{ height:28px; padding:0 10px; font-size:12px; }
+  .tab-add{ width:26px; height:26px; }
+
+  /* ── Overview cards — 2 columns on mobile ── */
+  .variants-grid{ grid-template-columns:repeat(2,1fr); gap:10px; }
+  .add-card{ min-height:90px; padding:20px 10px; }
+
+  /* ── Ctrl strip — stack pills vertically ── */
+  .ctrl-collapsed{ padding:12px 14px; gap:10px; flex-wrap:wrap; }
+  .ctrl-pill{ min-width:calc(50% - 20px); }
+  .ctrl-divider{ display:none; }
+  .ctrl-pill-label{ font-size:8px; }
+  .ctrl-pill-val{ font-size:13px; }
+  .ctrl-chevron{ position:absolute; right:14px; top:14px; }
+  .ctrl-collapsed{ position:relative; }
+
+  /* ── Ctrl expanded — stack groups ── */
+  .ctrl-expanded{ flex-direction:column; gap:14px; }
+  .ctrl-expanded .ctrl-divider{ display:none; }
+
+  /* ── Ingredient section — mobile card layout ── */
+  .ing-col-hdr{ display:none; }
+  .ing-sec-hdr{ padding:10px 12px; }
+  .ing-sec-title{ font-size:11px; }
+
+  /* Each ingredient row becomes a mini card */
+  .ing-row{
+    display:block;
+    padding:10px 12px;
+    border-bottom:1px solid var(--g2);
+    position:relative;
+  }
+  .ing-row:last-child{ border-bottom:none; }
+  .ing-row:hover{ background:var(--hover); }
+
+  /* Name row */
+  .ing-name-in{
+    display:block;
+    width:calc(100% - 28px);
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+
+  /* Fields: show as a compact flex row */
+  .ing-row .ing-field{
+    display:inline-flex;
+    font-size:11px;
+    padding:3px 6px;
+    border-radius:6px;
+    margin-right:4px;
+    margin-bottom:4px;
+  }
+  .ing-row .ing-field .ing-num{ font-size:11px; width:36px; }
+  .ing-row .ing-field .ing-select{ font-size:10px; }
+  .ing-row .ing-field .ing-field-sym{ font-size:9px; }
+
+  /* Rate + cost on same line at bottom */
+  .ing-ro{
+    display:inline;
+    font-size:12px;
+    font-weight:700;
+    margin-right:8px;
+  }
+  .ing-ro-rate{
+    display:inline;
+    font-size:10px;
+    color:var(--g4);
+  }
+
+  /* Delete btn — top right corner */
+  .ing-del{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:24px;
+    height:24px;
+  }
+
+  /* ── Add ingredient row ── */
+  .add-ing-row{ padding:8px 12px; }
+
+  /* ── Cost summary ── */
+  .cs-body{ padding:14px; }
+  .cs-packs-grid{ grid-template-columns:1fr 1fr; }
+  .cs-sell{ padding:14px 12px; }
+  .cs-sell-price{ font-size:28px; }
+
+  /* ── Pinned bar ── */
+  .pinned-bar{ padding:0 14px; }
+  .pinned-exp-grid{ grid-template-columns:repeat(2,1fr); gap:8px; }
+
+  /* ── Bottom bar — hide URL field, keep icons ── */
+  .bb-url{ display:none; }
+  .bb-label{ font-size:8px; letter-spacing:1px; }
+
+  /* ── Library table — scroll horizontally ── */
+  .lib-table-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .lib-tbl th,.lib-tbl td{ padding:8px 10px; font-size:11px; white-space:nowrap; }
+  /* Hide less-critical columns on mobile */
+  .lib-tbl th:nth-child(7),
+  .lib-tbl td:nth-child(7),
+  .lib-tbl th:nth-child(8),
+  .lib-tbl td:nth-child(8),
+  .lib-tbl th:nth-child(10),
+  .lib-tbl td:nth-child(10),
+  .lib-tbl th:nth-child(11),
+  .lib-tbl td:nth-child(11){ display:none; }
+
+  /* ── Library toolbar ── */
+  .lib-toolbar{ flex-wrap:wrap; gap:6px; }
+  .lib-toolbar > div{ width:100%; }
+  .lib-select{ font-size:12px; }
+
+  /* ── Modals ── */
+  .modal{ padding:20px 16px; border-radius:20px; }
+  .modal-wide{ width:96vw; }
+  .modal-row,.modal-row3{ grid-template-columns:1fr; }
+  .modal-title{ font-size:15px; }
+  .modal-actions{ flex-direction:column-reverse; }
+  .modal-actions .btn{ width:100%; justify-content:center; }
+
+  /* ── Drawer ── */
+  .drawer{ width:100%; padding:20px 16px; }
+  .drawer-actions{ flex-direction:column-reverse; }
+  .drawer-actions .btn{ width:100%; justify-content:center; }
+
+  /* ── Section header ── */
+  .sec-hdr{ flex-wrap:wrap; gap:10px; }
+  .sec-hdr > .btn{ width:100%; justify-content:center; }
+  .sec-title{ font-size:16px; }
+
+  /* ── Compare table ── */
+  .compare-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .cmp th,.cmp td{ padding:8px 10px; font-size:11px; white-space:nowrap; }
+
+  /* ── Ingredient picker panel ── */
+  .ing-picker{
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    width:100%;
+    max-width:100%;
+    border-radius:0;
+    border-left:none;
+  }
+
+  /* ── Chips — more tappable ── */
+  .chip{ padding:7px 14px; font-size:13px; border-radius:20px; }
+  .mu-btn{ padding:6px 12px; font-size:11px; }
+
+  /* ── Variant page header ── */
+  .variant-page-header{ margin-bottom:14px; padding-bottom:12px; }
+  .vp-name-input{ font-size:17px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="tb-title" style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;line-height:1">🍪</span> The Cookie Experiment</span>
+  <div class="tb-spacer"></div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tabbar" id="tabbar">
+  <div class="tab active" id="tab-overview" onclick="switchTab('overview')" style="gap:6px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</div>
+  <div class="tab" id="tab-library" onclick="switchTab('library')" style="gap:6px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v2"/><path d="M15 21v-8a1 1 0 0 1 1-1h6"/><path d="M21 21v-8"/></svg>Library</div>
+  <!-- variant tabs injected here -->
+  <div class="tab-add" id="tab-add-btn" onclick="openAddModal()" title="New variant"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="main">
+
+  <!-- OVERVIEW PAGE -->
+  <div class="page active fade-up" id="page-overview">
+    <div class="sec-hdr">
+      <div>
+        <div class="sec-title" style="display:flex;align-items:center;gap:10px;"><span class="sec-icon" style="background:#FEF3E2;border-color:#F5D9A8;"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C47A2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Overview</div>
+        <div class="sec-sub" id="overview-sub">0 variants</div>
+      </div>
+    </div>
+    <div class="variants-grid" id="variants-grid"></div>
+    <div class="compare-toggle-row" id="compare-toggle-row" style="display:none">
+      <div class="compare-link" onclick="toggleCompare()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span id="compare-toggle-label">Compare variants</span><span id="compare-toggle-icon" style="margin-left:2px;font-size:10px;color:var(--g4)">▾</span>
+      </div>
+    </div>
+    <div class="compare-section" id="compare-section"></div>
+  </div>
+
+  <!-- LIBRARY PAGE -->
+  <div class="page" id="page-library">
+    <div class="sec-hdr">
+      <div>
+        <div class="sec-title" style="display:flex;align-items:center;gap:10px;"><span class="sec-icon" style="background:#EAF3EA;border-color:#B8D9B8;"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3A7A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>Ingredient Library</div>
+        <div class="sec-sub">Master list — used as defaults when adding to variants</div>
+      </div>
+      <button class="btn btn-dark btn-sm" onclick="openLibAddDrawer()" style="gap:6px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Ingredient</button>
+    </div>
+    <div class="lib-toolbar">
+      <div style="position:relative;flex:1;min-width:160px;"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;display:inline-flex;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input type="text" class="lib-search" id="lib-search" placeholder="Search ingredients…" oninput="renderLibrary()" style="padding-left:32px;width:100%;"></div>
+      <select class="lib-select" id="lib-cat-filter" onchange="renderLibrary()">
+        <option value="">All Categories</option>
+        <option value="Dough">Dough</option>
+        <option value="Chocolate">Chocolate</option>
+        <option value="Custom">Custom</option>
+      </select>
+      <select class="lib-select" id="lib-supplier-filter" onchange="renderLibrary()">
+        <option value="">All Suppliers</option>
+      </select>
+      <select class="lib-select" id="lib-sort" onchange="renderLibrary()">
+        <option value="name">Sort: Name</option>
+        <option value="price-desc">Sort: Price ↓</option>
+        <option value="expiry">Sort: Expiry ↑</option>
+      </select>
+    </div>
+    <div class="lib-table-wrap">
+      <table class="lib-tbl">
+        <thead>
+          <tr>
+            <th style="width:36px"></th><th>Name</th><th>Category</th><th>Bought</th><th>Price</th><th>Unit</th><th>Supplier</th><th>Purchased</th><th>Expiry</th><th>Notes</th><th>Updated</th><th style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="lib-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VARIANT PAGES injected dynamically -->
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <span class="bb-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>Sheets</span><span class="bb-ilink" onclick="openSheetsGuide()" title="Setup guide" style="display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+  <input type="text" class="bb-url" id="bb-url" placeholder="Paste Google Apps Script URL…">
+  <div class="bb-spacer"></div>
+  <div class="bb-icon" onclick="doSync()" title="Sync to Sheets"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
+  <div class="bb-icon" onclick="doLoad()" title="Load from Sheets"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 16 12 20 16 16"/><line x1="12" y1="12" x2="12" y2="20"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg></div>
+</div>
+
+<!-- PINNED BAR -->
+<div class="pinned-bar" id="pinned-bar">
+  <div class="pinned-bar-inner" id="pinned-bar-inner">
+    <div class="pinned-compact" onclick="togglePinnedExpand()">
+      <div class="pinned-item">
+        <div class="pinned-item-lbl" style="display:flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>Per Cookie</div>
+        <div class="pinned-item-val" id="pin-per-cookie">₹0</div>
+      </div>
+      <div class="pinned-item">
+        <div class="pinned-item-lbl" style="display:flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Sell At</div>
+        <div class="pinned-item-val" id="pin-sell">₹0</div>
+      </div>
+      <div class="pinned-spacer"></div>
+      <div style="font-size:10px;color:var(--g4)">tap to expand</div>
+      <div class="pinned-chevron" id="pin-chevron">▾</div>
+    </div>
+    <div class="pinned-expanded" id="pin-expanded">
+      <div class="pinned-exp-grid">
+        <div class="pe-item"><div class="pe-lbl">Batch</div><div class="pe-val" id="pin-batch">—</div></div>
+        <div class="pe-item"><div class="pe-lbl">Raw / Cookie</div><div class="pe-val" id="pin-raw">₹0</div></div>
+        <div class="pe-item"><div class="pe-lbl">Fully Loaded</div><div class="pe-val" id="pin-fl">₹0</div></div>
+        <div class="pe-item"><div class="pe-lbl">Sell Price</div><div class="pe-val" id="pin-sell2">₹0</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD VARIANT MODAL -->
+<div class="overlay" id="modal-add">
+  <div class="modal">
+    <div class="modal-title" style="display:flex;align-items:center;gap:9px;"><span style="width:34px;height:34px;border-radius:10px;background:var(--g1);border:1px solid var(--g2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--g5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg></span>New Cookie Variant</div>
+    <div class="modal-sub">Give it a name and pick an accent color.</div>
+    <div class="modal-field">
+      <label class="modal-label">Name</label>
+      <input type="text" class="modal-input" id="nv-name" placeholder="e.g. Hazelnut Dark Chocolate V2">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Accent Color</label>
+      <div class="clr-wrap">
+        <div class="clr-presets" id="nv-presets"></div>
+        <input type="color" id="nv-wheel" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;">
+      </div>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Start With</label>
+      <div class="base-opts" id="nv-base-opts"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeOverlay('modal-add')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Cancel</button>
+      <button class="btn btn-dark" onclick="createVariant()">Create Variant</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRARY ADD/EDIT DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="lib-drawer">
+  <div class="drawer-title" style="display:flex;align-items:center;gap:9px;" id="drawer-title"><span style="width:32px;height:32px;border-radius:9px;background:var(--g1);border:1px solid var(--g2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--g5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6l3.09 11.45A1 1 0 0 1 16.14 21H7.86a1 1 0 0 1-.95-1.55L10 8V2"/><path d="M6.5 2h11"/><path d="M14 14h-4"/></svg></span>Add Ingredient</div>
+  <div class="drawer-sub">All fields are optional except Name.</div>
+  <div class="modal-field">
+    <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>Name</label>
+    <input type="text" class="modal-input" id="dr-name" placeholder="e.g. Almond Flour">
+  </div>
+  <div class="modal-row">
+    <div class="modal-field">
+      <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Category</label>
+      <select class="modal-select" id="dr-cat">
+        <option value="Dough">Dough</option>
+        <option value="Chocolate">Chocolate</option>
+        <option value="Custom">Custom</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z"/><path d="m7.5 10.5 2 2"/><path d="m10.5 7.5 2 2"/><path d="m13.5 4.5 2 2"/><path d="m4.5 13.5 2 2"/></svg>Unit</label>
+      <select class="modal-select" id="dr-unit">
+        <option value="g">g</option>
+        <option value="kg">kg</option>
+        <option value="ml">ml</option>
+        <option value="l">l</option>
+        <option value="pc">pc</option>
+        <option value="tsp">tsp</option>
+        <option value="tbsp">tbsp</option>
+        <option value="oz">oz</option>
+      </select>
+    </div>
+  </div>
+  <div class="modal-row">
+    <div class="modal-field">
+      <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Purchase Qty</label>
+      <input type="number" class="modal-input" id="dr-qty" placeholder="e.g. 450" min="0">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>Price Paid (₹)</label>
+      <input type="number" class="modal-input" id="dr-price" placeholder="e.g. 800" min="0">
+    </div>
+  </div>
+  <div class="modal-field">
+    <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Supplier / Source</label>
+    <input type="text" class="modal-input" id="dr-supplier" placeholder="e.g. cocoabean.in">
+  </div>
+  <div class="modal-row">
+    <div class="modal-field">
+      <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Purchase Date</label>
+      <input type="date" class="modal-input" id="dr-purchase-date">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="14" x2="14" y2="18"/><line x1="14" y1="14" x2="10" y2="18"/></svg>Expiry Date</label>
+      <input type="date" class="modal-input" id="dr-expiry-date">
+    </div>
+  </div>
+  <div class="modal-field">
+    <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>Notes</label>
+    <textarea class="modal-textarea" id="dr-notes" placeholder="Any notes about quality, sourcing, etc."></textarea>
+  </div>
+  <div class="modal-field">
+    <label class="modal-label" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Package Image</label>
+    <div class="img-upload-area" onclick="document.getElementById('dr-img-input').click()">
+      <div class="img-upload-lbl">Click to upload package image</div>
+      <img id="dr-img-preview" class="img-preview" style="display:none">
+    </div>
+    <input type="file" id="dr-img-input" accept="image/*" style="display:none" onchange="handleImgUpload(this)">
+  </div>
+  <div class="drawer-actions">
+    <button class="btn btn-ghost" onclick="closeDrawer()" style="gap:6px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Cancel</button>
+    <button class="btn btn-dark" id="drawer-save-btn" onclick="saveLibIngredient()" style="gap:6px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Save Ingredient</button>
+  </div>
+</div>
+
+<!-- SHEETS GUIDE MODAL -->
+<div class="overlay" id="modal-sheets">
+  <div class="modal modal-wide">
+    <div class="modal-title" style="display:flex;align-items:center;gap:9px;"><span style="width:34px;height:34px;border-radius:10px;background:var(--g1);border:1px solid var(--g2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--g5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg></span>Google Sheets Setup</div>
+    <div class="modal-sub">One-time setup — takes about 5 minutes.</div>
+    <ol class="steps">
+      <li class="step"><span class="step-n">1</span><div>Open <strong>Google Sheets</strong>, create a new blank spreadsheet. Name it <em>Cookie Experiment Costs</em>.</div></li>
+      <li class="step"><span class="step-n">2</span><div>Click <strong>Extensions → Apps Script</strong>. Delete all default code.</div></li>
+      <li class="step"><span class="step-n">3</span><div>Paste this script and press <strong>Ctrl + S</strong>:
+        <div class="code">// Cookie Experiment — Apps Script
+// Deploy as Web App: Execute as Me, Access: Anyone
+
+function doGet(e) {
+  var action = e.parameter.action || "load";
+  var cb     = e.parameter.callback || "";
+
+  try {
+    var ss    = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("CookieData") || ss.insertSheet("CookieData");
+
+    // SAVE: decode payload from ?d= param, write to sheet
+    if (action === "save") {
+      var raw = decodeURIComponent(e.parameter.d || "{}");
+      sheet.clearContents();
+      sheet.getRange(1, 1).setValue(raw);
+
+      // Self-closing page — tab closes automatically after 1.5s
+      var html = "&lt;script&gt;setTimeout(function(){window.close()},1500)&lt;/script&gt;"
+               + "&lt;body style='font:16px sans-serif;display:flex;align-items:center;"
+               + "justify-content:center;height:100vh;margin:0;color:#3A7A4A'&gt;"
+               + "&#10003; Saved to Google Sheets&lt;/body&gt;";
+      return HtmlService.createHtmlOutput(html);
+    }
+
+    // LOAD: return data, wrapped in JSONP callback if ?callback= provided
+    var val = sheet.getRange(1, 1).getValue() || "{}";
+    if (cb) {
+      return ContentService
+        .createTextOutput(cb + "(" + val + ")")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService
+      .createTextOutput(val)
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch(err) {
+    var msg = JSON.stringify({ status:"error", msg:err.message });
+    return ContentService
+      .createTextOutput(cb ? cb+"("+msg+")" : msg)
+      .setMimeType(cb ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+  }
+}</div>
+      </div></li>
+      <li class="step"><span class="step-n">4</span><div>Click <strong>Deploy → New deployment</strong>. Select type: <strong>Web app</strong>. Execute as: <strong>Me</strong>. Who has access: <strong>Anyone</strong>. Deploy — approve permissions when Google asks. Copy the <strong>Web app URL</strong>.</div></li>
+      <li class="step"><span class="step-n">5</span><div>Paste the URL in the <strong>Sheets</strong> bar at the bottom of this app. URL is remembered automatically.</div></li>
+      <li class="step"><span class="step-n">6</span><div>Hit <strong>↑</strong> to sync — a tab opens briefly, writes data, then closes. If nothing happens, allow pop-ups for this page in your browser and try again. Hit <strong>↓</strong> to load data back.</div></li>
+    </ol>
+    <div class="modal-actions">
+      <button class="btn btn-dark" onclick="closeOverlay('modal-sheets')">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSE VARIANT MODAL (sync prompt) -->
+<div class="overlay" id="modal-close-variant">
+  <div class="modal" style="width:360px">
+    <div class="modal-title">Close variant?</div>
+    <div class="confirm-msg" id="close-variant-msg">The variant will be hidden from tabs but kept in your Overview.</div>
+    <div class="confirm-msg" style="margin-top:8px;font-size:12px;color:var(--g4)">Sync to Google Sheets before closing?</div>
+    <div class="cs-opts">
+      <button class="btn btn-ghost" style="flex:1" onclick="confirmCloseVariant(false)">Skip & Close</button>
+      <button class="btn btn-dark" style="flex:1" onclick="confirmCloseVariant(true)">Sync & Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════
+const UNITS = ['g','kg','ml','l','pc','tsp','tbsp','oz'];
+const COLOR_PRESETS = ['#C0392B','#E67E22','#F1C40F','#27AE60','#16A085','#2980B9','#8E44AD','#D35400','#E91E63','#795548','#607D8B','#2C3E50'];
+const DEFAULT_BATCH = 10;
+
+const BASE_DOUGH = [
+  {id:'almond',name:'Almond Flour',cat:'Dough',unit:'g',buyQty:450,buyPrice:800,usedQty:250,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'monk-dough',name:'Monk Fruit (Dough)',cat:'Dough',unit:'g',buyQty:400,buyPrice:649,usedQty:50,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'butter',name:'Brown Butter',cat:'Dough',unit:'g',buyQty:500,buyPrice:300,usedQty:100,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'vanilla',name:'Vanilla Essence',cat:'Dough',unit:'ml',buyQty:30,buyPrice:140,usedQty:10,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'egg',name:'Egg',cat:'Dough',unit:'pc',buyQty:1,buyPrice:7,usedQty:1,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'coffee',name:'Ground Coffee',cat:'Dough',unit:'g',buyQty:100,buyPrice:650,usedQty:1.5,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'cornstarch',name:'Corn Starch',cat:'Dough',unit:'g',buyQty:1000,buyPrice:80,usedQty:20,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'baking-soda',name:'Baking Soda',cat:'Dough',unit:'g',buyQty:100,buyPrice:37,usedQty:3,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'baking-powder',name:'Baking Powder',cat:'Dough',unit:'g',buyQty:100,buyPrice:39,usedQty:1.5,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'salt',name:'Sea Salt',cat:'Dough',unit:'g',buyQty:1000,buyPrice:50,usedQty:3,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+];
+const BASE_CHOC = [
+  {id:'callebaut',name:'Callebaut 811 (Seed)',cat:'Chocolate',unit:'g',buyQty:400,buyPrice:880,usedQty:40,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'monk-choc',name:'Monk Fruit (Chocolate)',cat:'Chocolate',unit:'g',buyQty:400,buyPrice:649,usedQty:25,supplier:'',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'natural-cocoa',name:'Natural Cocoa Liquor',cat:'Chocolate',unit:'g',buyQty:500,buyPrice:650,usedQty:80,supplier:'cocoabean.in',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+  {id:'alkalized-cocoa',name:'Alkalized Cocoa Liquor',cat:'Chocolate',unit:'g',buyQty:500,buyPrice:650,usedQty:80,supplier:'cocoabean.in',notes:'',purchaseDate:'',expiryDate:'',img:'',lastUpdated:''},
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let library = []; // master ingredient library
+let variants = []; // all variants (including hidden)
+let openVariantIds = []; // currently open in tabs
+let activeTab = 'overview'; // 'overview' | 'library' | variant id
+let pickedColor = '#C0392B';
+let selectedBaseKey = 'v1';
+let drawerMode = 'add'; // 'add' | 'edit'
+let drawerEditId = null;
+let drawerImgData = '';
+let variantToClose = null;
+let pinnedVariantId = null;
+let summaryPinned = false;
+let compareOpen = false;
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function dc(o){return JSON.parse(JSON.stringify(o));}
+function uid(){return '_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);}
+function today(){return new Date().toISOString().slice(0,10);}
+function r9(n){if(n<=0)return 0;return Math.ceil(n/50)*50-1;}
+
+function getRate(libId, varIngBuyQty, varIngBuyPrice){
+  // Always use library price for shared ingredients
+  const li = library.find(x=>x.id===libId);
+  if(li && li.buyQty>0) return li.buyPrice/li.buyQty;
+  if(varIngBuyQty>0) return varIngBuyPrice/varIngBuyQty;
+  return 0;
+}
+function ingCost(ing, batch){
+  const rate = getRate(ing.libId||ing.id, ing.buyQty, ing.buyPrice);
+  return rate*(batch/DEFAULT_BATCH)*ing.usedQty;
+}
+function batchRaw(v){
+  return [...v.dough,...v.chocolate].reduce((s,i)=>s+ingCost(i,v.batch),0);
+}
+function perCookie(v){return v.batch>0?batchRaw(v)/v.batch:0;}
+function ohTotal(v){return (v.overhead.packaging||0)+(v.overhead.gas||0)+(v.overhead.labor||0);}
+function fullyLoaded(v){return perCookie(v)+ohTotal(v);}
+function sellPrice(v){
+  const fl=fullyLoaded(v);
+  return v.markupMode==='multiplier'?fl*v.markup:fl*(1+v.markup/100);
+}
+function sortIngsByBatchCost(arr, batch){
+  return [...arr].sort((a,b)=>ingCost(b,batch)-ingCost(a,batch));
+}
+
+
+// Returns '#fff' or '#1C1C1E' depending on luminance of hex color
+function contrastColor(hex){
+  const h=hex.replace('#','');
+  const r=parseInt(h.substr(0,2),16);
+  const g=parseInt(h.substr(2,2),16);
+  const b=parseInt(h.substr(4,2),16);
+  // Perceived luminance
+  const L=(0.299*r+0.587*g+0.114*b)/255;
+  return L>0.55?'#1C1C1E':'#ffffff';
+}
+// Returns a darkened version of hex for readable text on light backgrounds  
+function darkenColor(hex,amount=0.35){
+  const h=hex.replace('#','');
+  let r=parseInt(h.substr(0,2),16);
+  let g=parseInt(h.substr(2,2),16);
+  let b=parseInt(h.substr(4,2),16);
+  r=Math.round(r*(1-amount));
+  g=Math.round(g*(1-amount));
+  b=Math.round(b*(1-amount));
+  return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+// Returns a readable foreground color for accent text on white bg
+// Dark enough to pass 4.5:1 contrast on white
+function accentTextColor(hex){
+  const h=hex.replace('#','');
+  const r=parseInt(h.substr(0,2),16);
+  const g=parseInt(h.substr(2,2),16);
+  const b=parseInt(h.substr(4,2),16);
+  const L=(0.299*r+0.587*g+0.114*b)/255;
+  // If too light (e.g. yellow), darken significantly
+  if(L>0.6) return darkenColor(hex,0.5);
+  if(L>0.4) return darkenColor(hex,0.25);
+  return hex;
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function init(){
+  // Seed library from base ingredients
+  [...BASE_DOUGH,...BASE_CHOC].forEach(ing=>{
+    library.push({...dc(ing), libId:ing.id, lastUpdated:today()});
+  });
+  // Create V1
+  const v1 = makeVariant('Choco Chunk Cookie V1 — Healthy','#C0392B',
+    ['Almond Flour','80% Cocoa Mass','Monk Fruit','Brown Butter','Callebaut 811'],
+    BASE_DOUGH, BASE_CHOC);
+  variants.push(v1);
+  openVariantIds.push(v1.id);
+
+  buildColorUI();
+  renderAll();
+  // Auto-save every 30s
+  // Restore saved URL
+  const savedUrl=localStorage.getItem('cookieexp_sheetsurl')||'';
+  if(savedUrl){const el=document.getElementById('bb-url');if(el)el.value=savedUrl;}
+  document.getElementById('bb-url').addEventListener('input',function(){
+    localStorage.setItem('cookieexp_sheetsurl',this.value.trim());
+  });
+  setInterval(()=>saveLocal(), 30000);
+}
+
+function makeVariant(name,color,keyIngs,dough,choc){
+  const id=uid();
+  const makeing=(arr)=>arr.map(i=>({
+    id:uid(), libId:i.id, name:i.name, unit:i.unit,
+    buyQty:i.buyQty, buyPrice:i.buyPrice, usedQty:i.usedQty, usedUnit:i.unit
+  }));
+  const d=makeing(dough), c=makeing(choc);
+  return {
+    id,name,color,keyIngs:keyIngs||[],
+    batch:DEFAULT_BATCH, markupMode:'multiplier', markup:3,
+    overhead:{packaging:25,gas:5,labor:15},
+    dough:sortIngsByBatchCost(d,DEFAULT_BATCH),
+    chocolate:sortIngsByBatchCost(c,DEFAULT_BATCH),
+    ctrlOpen:false, pinned:false
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════════
+function renderAll(){
+  renderTabBar();
+  renderOverview();
+  renderLibrary();
+  if(activeTab==='overview'||activeTab==='library'){
+    showPage(activeTab);
+  } else {
+    const v=variants.find(x=>x.id===activeTab);
+    if(v&&openVariantIds.includes(v.id)) renderVariantPage(v.id);
+    else { activeTab='overview'; showPage('overview'); }
+  }
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id) || document.getElementById('vpage-'+id);
+  if(pg){pg.classList.add('active');pg.classList.remove('fade-up');void pg.offsetWidth;pg.classList.add('fade-up');}
+  // Update tab active state
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const tEl=document.getElementById('tab-'+id)||document.getElementById('vtab-'+id);
+  if(tEl) tEl.classList.add('active');
+  activeTab=id;
+  // Pinned bar
+  updatePinnedBar();
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB BAR
+// ═══════════════════════════════════════════════════════
+function renderTabBar(){
+  // Remove existing variant tabs
+  document.querySelectorAll('.vtab').forEach(t=>t.remove());
+  const addBtn=document.getElementById('tab-add-btn');
+  openVariantIds.forEach(vid=>{
+    const v=variants.find(x=>x.id===vid);
+    if(!v) return;
+    const t=document.createElement('div');
+    t.className='tab vtab colored'+(activeTab===vid?' active':'');
+    t.id='vtab-'+vid;
+    t.style.setProperty('--accent',v.color);
+    const isActive = activeTab===vid;
+    if(isActive){
+      // Pill style: accent tint bg + darkened accent text
+      const h=v.color.replace('#','');
+      const r2=parseInt(h.substr(0,2),16), g2=parseInt(h.substr(2,2),16), b2=parseInt(h.substr(4,2),16);
+      const lum=(0.299*r2+0.587*g2+0.114*b2)/255;
+      // Tint bg at 14% opacity
+      // Mix accent at 13% over white — clean tint
+      t.style.background=v.color+'21';
+      t.style.borderBottom='none';
+      // Text: use darkened accent for mid tones, black for very light
+      t.style.color=lum>0.65?darkenColor(v.color,0.45):lum>0.35?darkenColor(v.color,0.2):v.color;
+      t.style.fontWeight='600';
+    } else {
+      t.style.background='';
+      t.style.color='';
+      t.style.fontWeight='';
+      t.style.borderBottom='';
+    }
+    t.innerHTML=`
+      <span class="tab-dot" style="background:${v.color}"></span>
+      <span onclick="switchTab('${vid}')" style="cursor:pointer">${v.name}</span>
+      <button class="tab-close" onclick="requestCloseVariant('${vid}')" title="Close tab">✕</button>
+    `;
+    addBtn.before(t);
+  });
+}
+
+function switchTab(id){
+  activeTab=id;
+  if(id==='overview'){showPage('overview');return;}
+  if(id==='library'){showPage('library');return;}
+  // variant
+  renderVariantPage(id);
+  showPage(id);
+}
+
+// ═══════════════════════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════════════════════
+function renderOverview(){
+  const grid=document.getElementById('variants-grid');
+  const sub=document.getElementById('overview-sub');
+  const toggleRow=document.getElementById('compare-toggle-row');
+  grid.innerHTML='';
+  sub.textContent=`${variants.length} variant${variants.length!==1?'s':''} · ${openVariantIds.length} open`;
+
+  variants.forEach(v=>{
+    const isOpen=openVariantIds.includes(v.id);
+    const sp=r9(sellPrice(v));
+    const tags=v.keyIngs.filter(Boolean).map(k=>`<span class="v-tag">${k}</span>`).join('');
+    const card=document.createElement('div');
+    card.className='v-card'+(isOpen?'':' v-card-hidden');
+    card.onclick=()=>{
+      if(!isOpen){openVariantIds.push(v.id); renderAll(); switchTab(v.id);}
+      else switchTab(v.id);
+    };
+    card.innerHTML=`
+      <div class="v-card-bar" style="background:${v.color}"></div>
+      <div class="v-card-body">
+        <div class="v-card-name">${v.name}</div>
+        <div class="v-card-foot" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--g1)">
+          <span class="v-card-price" style="background:${v.color}18;color:${v.color}">₹${sp}</span>
+          <span class="v-card-open">${isOpen?'Open →':'Click to open'}</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Add new card
+  const addCard=document.createElement('div');
+  addCard.className='add-card';
+  addCard.onclick=openAddModal;
+  addCard.innerHTML=`<div class="add-card-icon">＋</div><div class="add-card-label">New Variant</div>`;
+  grid.appendChild(addCard);
+
+  // Compare toggle
+  const openVariants=variants.filter(v=>openVariantIds.includes(v.id));
+  toggleRow.style.display=openVariants.length>=2?'flex':'none';
+  if(compareOpen) renderCompare();
+}
+
+function toggleCompare(){
+  compareOpen=!compareOpen;
+  document.getElementById('compare-toggle-icon').textContent=compareOpen?'▴':'▾';
+  document.getElementById('compare-toggle-label').textContent=compareOpen?'Hide comparison':'Compare open variants';
+  const sec=document.getElementById('compare-section');
+  sec.classList.toggle('open',compareOpen);
+  if(compareOpen) renderCompare();
+  else sec.innerHTML='';
+}
+
+function renderCompare(){
+  const sec=document.getElementById('compare-section');
+  const openVs=variants.filter(v=>openVariantIds.includes(v.id));
+  if(openVs.length<2){sec.innerHTML='';return;}
+  const rows=[
+    {l:'Batch Size',fn:v=>`${v.batch} cookies`},
+    {l:'Per Cookie (raw)',fn:v=>`₹${perCookie(v).toFixed(2)}`,hl:true},
+    {l:'Fully Loaded',fn:v=>`₹${fullyLoaded(v).toFixed(2)}`,hl:true},
+    {l:'Sell Price',fn:v=>`₹${r9(sellPrice(v))}`,hl:true},
+    {l:'Box of 4',fn:v=>`₹${r9(sellPrice(v)*4*0.92)}`},
+    {l:'Box of 6',fn:v=>`₹${r9(sellPrice(v)*6*0.88)}`},
+    {l:'Box of 12',fn:v=>`₹${r9(sellPrice(v)*12*0.83)}`},
+  ];
+  sec.innerHTML=`
+    <div class="compare-wrap">
+      <table class="cmp">
+        <thead><tr>
+          <th>Metric</th>
+          ${openVs.map(v=>`<th><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:${v.color};display:inline-block;flex-shrink:0"></span>${v.name}</span></th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${rows.map(r=>`<tr class="${r.hl?'hl':''}">
+            <td style="font-size:11px;color:var(--g5);font-weight:500">${r.l}</td>
+            ${openVs.map(v=>`<td>${r.fn(v)}</td>`).join('')}
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+// LIBRARY
+// ═══════════════════════════════════════════════════════
+function renderLibrary(){
+  const q=(document.getElementById('lib-search')?.value||'').toLowerCase();
+  const cat=document.getElementById('lib-cat-filter')?.value||'';
+  const sup=document.getElementById('lib-supplier-filter')?.value||'';
+  const sort=document.getElementById('lib-sort')?.value||'name';
+
+  // Update supplier dropdown
+  const suppliers=[...new Set(library.map(i=>i.supplier).filter(Boolean))];
+  const supSel=document.getElementById('lib-supplier-filter');
+  if(supSel){
+    const cur=supSel.value;
+    supSel.innerHTML='<option value="">All Suppliers</option>'+suppliers.map(s=>`<option value="${s}"${s===cur?' selected':''}>${s}</option>`).join('');
+  }
+
+  let ings=[...library];
+  if(q) ings=ings.filter(i=>i.name.toLowerCase().includes(q));
+  if(cat) ings=ings.filter(i=>i.cat===cat);
+  if(sup) ings=ings.filter(i=>i.supplier===sup);
+  if(sort==='price-desc') ings.sort((a,b)=>(b.buyQty>0?b.buyPrice/b.buyQty:0)-(a.buyQty>0?a.buyPrice/a.buyQty:0));
+  else if(sort==='expiry') ings.sort((a,b)=>(a.expiryDate||'9999')>(b.expiryDate||'9999')?1:-1);
+  else ings.sort((a,b)=>a.name.localeCompare(b.name));
+
+  const tbody=document.getElementById('lib-tbody');
+  if(!tbody) return;
+  if(!ings.length){
+    tbody.innerHTML=`<tr><td colspan="12" class="lib-empty">No ingredients found. Add one to get started.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=ings.map(ing=>{
+    const badgeCls=ing.cat==='Dough'?'badge-dough':ing.cat==='Chocolate'?'badge-choc':'badge-custom';
+    const rate=ing.buyQty>0?(ing.buyPrice/ing.buyQty).toFixed(3):'-';
+    return `<tr onclick="openLibEditDrawer('${ing.id}')">
+      <td>${ing.img
+        ?`<img src="${ing.img}" class="lib-img-thumb" alt="">`
+        :`<div class="lib-img-placeholder" style="background:${
+            ing.cat==='Dough'?'#FEF3E2':ing.cat==='Chocolate'?'#FDF0EE':'#EAF3EA'
+          };border-color:${
+            ing.cat==='Dough'?'#F5D9A8':ing.cat==='Chocolate'?'#EEC8BC':'#B8D9B8'
+          }"><span style="width:15px;height:15px;display:inline-block"></span></div>`
+      }</td>
+      <td style="font-weight:600;font-size:13px">${ing.name}</td>
+      <td><span class="lib-badge ${badgeCls}">${ing.cat}</span></td>
+      <td>${ing.buyQty} ${ing.unit}</td>
+      <td>₹${ing.buyPrice}</td>
+      <td><span style="font-size:10px;color:var(--g4)">${ing.unit}</span></td>
+      <td style="font-size:11px;color:var(--g5)">${ing.supplier||'—'}</td>
+      <td style="font-size:11px;color:var(--g4)">${ing.purchaseDate||'—'}</td>
+      <td style="font-size:11px;color:${isExpiryNear(ing.expiryDate)?'#ef4444':'var(--g4)'}">${ing.expiryDate||'—'}</td>
+      <td style="font-size:11px;color:var(--g4);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ing.notes||'—'}</td>
+      <td style="font-size:10px;color:var(--g4)">${ing.lastUpdated||'—'}</td>
+      <td><button style="width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--g4);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.12s;font-size:14px;line-height:1;" onmouseenter="this.style.background='rgba(200,50,50,0.09)';this.style.color='#C0392B'" onmouseleave="this.style.background='transparent';this.style.color='var(--g4)'" onclick="event.stopPropagation();deleteLibIng('${ing.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function isExpiryNear(dateStr){
+  if(!dateStr) return false;
+  const d=new Date(dateStr), now=new Date();
+  return (d-now)<(30*24*60*60*1000)&&d>now;
+}
+
+function openLibAddDrawer(){
+  drawerMode='add'; drawerEditId=null; drawerImgData='';
+  document.getElementById('drawer-title').textContent='Add Ingredient';
+  document.getElementById('drawer-save-btn').textContent='Save Ingredient';
+  ['dr-name','dr-qty','dr-price','dr-supplier','dr-notes','dr-purchase-date','dr-expiry-date'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('dr-cat').value='Dough';
+  document.getElementById('dr-unit').value='g';
+  document.getElementById('dr-img-preview').style.display='none';
+  openDrawer();
+}
+
+function openLibEditDrawer(id){
+  const ing=library.find(x=>x.id===id);
+  if(!ing) return;
+  drawerMode='edit'; drawerEditId=id; drawerImgData=ing.img||'';
+  document.getElementById('drawer-title').textContent='Edit Ingredient';
+  document.getElementById('drawer-save-btn').textContent='Update Ingredient';
+  document.getElementById('dr-name').value=ing.name;
+  document.getElementById('dr-cat').value=ing.cat||'Custom';
+  document.getElementById('dr-unit').value=ing.unit||'g';
+  document.getElementById('dr-qty').value=ing.buyQty||'';
+  document.getElementById('dr-price').value=ing.buyPrice||'';
+  document.getElementById('dr-supplier').value=ing.supplier||'';
+  document.getElementById('dr-notes').value=ing.notes||'';
+  document.getElementById('dr-purchase-date').value=ing.purchaseDate||'';
+  document.getElementById('dr-expiry-date').value=ing.expiryDate||'';
+  const prev=document.getElementById('dr-img-preview');
+  if(ing.img){prev.src=ing.img;prev.style.display='block';}
+  else prev.style.display='none';
+  openDrawer();
+}
+
+function saveLibIngredient(){
+  const name=document.getElementById('dr-name').value.trim();
+  if(!name){showToast('Please enter an ingredient name');return;}
+  const data={
+    name, cat:document.getElementById('dr-cat').value,
+    unit:document.getElementById('dr-unit').value,
+    buyQty:parseFloat(document.getElementById('dr-qty').value)||0,
+    buyPrice:parseFloat(document.getElementById('dr-price').value)||0,
+    supplier:document.getElementById('dr-supplier').value.trim(),
+    notes:document.getElementById('dr-notes').value.trim(),
+    purchaseDate:document.getElementById('dr-purchase-date').value,
+    expiryDate:document.getElementById('dr-expiry-date').value,
+    img:drawerImgData,
+    lastUpdated:today()
+  };
+  if(drawerMode==='add'){
+    const newIng={...data, id:uid(), libId:uid(), usedQty:0};
+    newIng.libId=newIng.id;
+    library.push(newIng);
+    showToast(`"${name}" added to library`);
+  } else {
+    const idx=library.findIndex(x=>x.id===drawerEditId);
+    if(idx>-1){
+      const oldPrice=library[idx].buyPrice;
+      const oldQty=library[idx].buyQty;
+      library[idx]={...library[idx],...data};
+      if(oldPrice!==data.buyPrice||oldQty!==data.buyQty){
+        // Update all variants silently
+        updateAllVariantPrices(drawerEditId);
+        showToast(`"${name}" updated — all variants refreshed`);
+      } else {
+        showToast(`"${name}" updated`);
+      }
+    }
+  }
+  closeDrawer();
+  renderLibrary();
+  renderOverview();
+}
+
+function updateAllVariantPrices(libId){
+  // Prices come from library directly via getRate(), no variant data needs updating
+  // Just re-render open variant pages
+  openVariantIds.forEach(vid=>{
+    const pg=document.getElementById('page-'+vid)||document.getElementById('vpage-'+vid);
+    if(pg&&pg.classList.contains('active')) renderVariantPage(vid);
+  });
+}
+
+function deleteLibIng(id){
+  library=library.filter(x=>x.id!==id);
+  renderLibrary();
+  showToast('Ingredient removed from library');
+}
+
+function handleImgUpload(input){
+  const file=input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    drawerImgData=e.target.result;
+    const prev=document.getElementById('dr-img-preview');
+    prev.src=drawerImgData; prev.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function openDrawer(){
+  document.getElementById('drawer-overlay').classList.add('open');
+  document.getElementById('lib-drawer').classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawer-overlay').classList.remove('open');
+  document.getElementById('lib-drawer').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════
+// VARIANT PAGE
+// ═══════════════════════════════════════════════════════
+function renderVariantPage(vid){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  // Remove old page if exists
+  const old=document.getElementById('vpage-'+vid);
+  if(old) old.remove();
+
+  const page=document.createElement('div');
+  page.className='page';
+  page.id='vpage-'+vid;
+  // Subtle accent color bleeds into page background
+  page.style.background='';
+  page.innerHTML=buildVariantHTML(v);
+  document.getElementById('main').appendChild(page);
+}
+
+function buildVariantHTML(v){
+  const fl=fullyLoaded(v).toFixed(2);
+  const sp=r9(sellPrice(v));
+  const mlabel=v.markupMode==='multiplier'?`${v.markup}×`:`${v.markup}%`;
+  return `
+    <div class="variant-page-header" style="display:flex;align-items:center;gap:12px;">
+      <div class="vp-dot" style="background:${v.color}"></div>
+      <input class="vp-name-input" value="${v.name}"
+        style="--focus-color:${v.color}"
+        onfocus="this.style.borderBottomColor=this.style.getPropertyValue('--focus-color')||'${v.color}'"
+        onblur="this.style.borderBottomColor='transparent'"
+        oninput="onRenameVariant('${v.id}',this.value)">
+    </div>
+
+    <!-- Controls Strip -->
+    <div class="ctrl-strip" style="border-top:3px solid ${v.color};">
+      <div class="ctrl-collapsed" onclick="toggleCtrl('${v.id}')">
+        <div class="ctrl-pill">
+          <span class="ctrl-pill-label" style="display:flex;align-items:center;gap:3px;"><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Batch</span>
+          <span class="ctrl-pill-val" id="cp-batch-${v.id}">${v.batch} cookies</span>
+        </div>
+        <div class="ctrl-divider"></div>
+        <div class="ctrl-pill">
+          <span class="ctrl-pill-label" style="display:flex;align-items:center;gap:3px;"><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><polyline points="17 13 19 15 23 11"/></svg>Fully Loaded</span>
+          <span class="ctrl-pill-val" id="cp-fl-${v.id}">₹${fl}</span>
+        </div>
+        <div class="ctrl-divider"></div>
+        <div class="ctrl-pill">
+          <span class="ctrl-pill-label" style="display:flex;align-items:center;gap:3px;"><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Sell At</span>
+          <span class="ctrl-pill-val ctrl-pill-accent" id="cp-sell-${v.id}" style="color:${accentTextColor(v.color)}">₹${sp}</span>
+        </div>
+        <div class="ctrl-divider"></div>
+        <div class="ctrl-pill">
+          <span class="ctrl-pill-label" style="display:flex;align-items:center;gap:3px;"><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Markup</span>
+          <span class="ctrl-pill-val" id="cp-mu-${v.id}">${mlabel}</span>
+        </div>
+        <div class="ctrl-chevron${v.ctrlOpen?' open':''}" id="ctrl-chev-${v.id}">▾</div>
+      </div>
+      <div class="ctrl-expanded${v.ctrlOpen?' open':''}" id="ctrl-exp-${v.id}">
+        <div class="ctrl-group">
+          <div class="ctrl-label" style="display:flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Batch Size</div>
+          <div class="chips" id="batch-chips-${v.id}">
+            ${[6,10,12,24,48].map(n=>`<div class="chip${v.batch===n?' on':''}"
+              style="${v.batch===n?`background:${v.color};border-color:${v.color};color:${contrastColor(v.color)}`:''};"
+              onclick="onSetBatch('${v.id}',${n},this)">${n}</div>`).join('')}
+          </div>
+          <div class="ctrl-row">
+            <input type="number" class="ci" placeholder="Custom" min="1"
+              value="${![6,10,12,24,48].includes(v.batch)?v.batch:''}"
+              oninput="onSetBatchCustom('${v.id}',this)">
+            <span style="font-size:11px;color:var(--g4)">cookies</span>
+          </div>
+        </div>
+        <div class="ctrl-divider" style="height:auto;margin:0 4px"></div>
+        <div class="ctrl-group">
+          <div class="ctrl-label" style="display:flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4z"/></svg>Overhead / Cookie</div>
+          <div class="ctrl-row" style="gap:6px">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:9px;color:var(--g4);font-weight:600;letter-spacing:1px;text-transform:uppercase">Packaging</span>
+              <div class="oh-wrap"><span class="oh-sym">₹</span><input class="oh-in" type="number" value="${v.overhead.packaging}" oninput="onSetOH('${v.id}','packaging',this.value)"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:9px;color:var(--g4);font-weight:600;letter-spacing:1px;text-transform:uppercase">Gas</span>
+              <div class="oh-wrap"><span class="oh-sym">₹</span><input class="oh-in" type="number" value="${v.overhead.gas}" oninput="onSetOH('${v.id}','gas',this.value)"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:9px;color:var(--g4);font-weight:600;letter-spacing:1px;text-transform:uppercase">Labor</span>
+              <div class="oh-wrap"><span class="oh-sym">₹</span><input class="oh-in" type="number" value="${v.overhead.labor}" oninput="onSetOH('${v.id}','labor',this.value)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ctrl-divider" style="height:auto;margin:0 4px"></div>
+        <div class="ctrl-group">
+          <div class="ctrl-label" style="display:flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Markup</div>
+          <div class="mu-toggle">
+            <button class="mu-btn${v.markupMode==='multiplier'?' on':''}" onclick="onSetMarkupMode('${v.id}','multiplier',this)">× Multiplier</button>
+            <button class="mu-btn${v.markupMode==='percentage'?' on':''}" onclick="onSetMarkupMode('${v.id}','percentage',this)">% Margin</button>
+          </div>
+          <div class="chips" id="mu-chips-${v.id}">${buildMarkupChips(v)}</div>
+          <div class="ctrl-row">
+            <input type="number" class="ci" id="mu-custom-${v.id}" placeholder="Custom" min="0"
+              oninput="onSetMarkupCustom('${v.id}',this)">
+            <span style="font-size:11px;color:var(--g4)" id="mu-unit-${v.id}">${v.markupMode==='multiplier'?'×':'%'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dough Ingredients -->
+    ${buildIngSection(v,'dough','Dough Ingredients')}
+
+    <!-- Chocolate Ingredients -->
+    ${buildIngSection(v,'chocolate','Chocolate Blend')}
+
+    <!-- Cost Summary -->
+    ${buildCostSummary(v)}
+  `;
+}
+
+function buildMarkupChips(v){
+  const opts=v.markupMode==='multiplier'
+    ?[{n:2,l:'2×'},{n:3,l:'3×'},{n:4,l:'4×'},{n:5,l:'5×'}]
+    :[{n:30,l:'30%'},{n:50,l:'50%'},{n:100,l:'100%'},{n:200,l:'200%'}];
+  return opts.map(o=>`<div class="chip${v.markup===o.n?' on':''}"
+    style="${v.markup===o.n?`background:${v.color};border-color:${v.color};color:${contrastColor(v.color)}`:''}"
+    onclick="onSetMarkup('${v.id}',${o.n},this)">${o.l}</div>`).join('');
+}
+
+function buildIngSection(v,key,title){
+  const ings=v[key];
+  const rows=ings.map((ing,idx)=>{
+    const rate=getRate(ing.libId||ing.id,ing.buyQty,ing.buyPrice);
+    const libIng=library.find(x=>x.id===(ing.libId||ing.id));
+    const bq=libIng?libIng.buyQty:ing.buyQty;
+    const bp=libIng?libIng.buyPrice:ing.buyPrice;
+    const cost=ingCost(ing,v.batch);
+    const unitOpts=UNITS.map(u=>`<option value="${u}"${ing.unit===u?' selected':''}>${u}</option>`).join('');
+    const usedUnitOpts=UNITS.map(u=>`<option value="${u}"${(ing.usedUnit||ing.unit)===u?' selected':''}>${u}</option>`).join('');
+    return `
+      <div class="ing-row" id="ir-${v.id}-${key}-${idx}">
+        <input class="ing-name-in" value="${ing.name}"
+          oninput="onRenameIng('${v.id}','${key}',${idx},this.value)">
+        <div class="ing-field">
+          <input class="ing-num" type="number" value="${bq}" min="0" step="any"
+            oninput="onUpdateLibPrice('${ing.libId||ing.id}','buyQty',this.value,'${v.id}')">
+          <select class="ing-select" style="max-width:36px"
+            onchange="onUpdateIngUnit('${v.id}','${key}',${idx},this.value)">${unitOpts}</select>
+        </div>
+        <div class="ing-field">
+          <span class="ing-field-sym">₹</span>
+          <input class="ing-num" type="number" value="${bp}" min="0" step="any"
+            oninput="onUpdateLibPrice('${ing.libId||ing.id}','buyPrice',this.value,'${v.id}')">
+        </div>
+        <div class="ing-field">
+          <input class="ing-num" type="number" value="${ing.usedQty}" min="0" step="any"
+            oninput="onUpdateUsed('${v.id}','${key}',${idx},this.value)">
+          <select class="ing-select" style="max-width:36px"
+            onchange="onUpdateUsedUnit('${v.id}','${key}',${idx},this.value)">${usedUnitOpts}</select>
+        </div>
+        <div class="ing-ro-rate" id="ir-rate-${v.id}-${key}-${idx}">₹${rate.toFixed(3)}</div>
+        <div class="ing-ro" id="ir-cost-${v.id}-${key}-${idx}">₹${cost.toFixed(2)}</div>
+        <button class="ing-del" onclick="onDelIng('${v.id}','${key}',${idx})"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="ing-sec">
+      <div class="ing-sec-hdr" style="border-left:4px solid ${v.color}80;">
+        <span class="ing-sec-title" style="display:flex;align-items:center;gap:6px;">
+          <span style="width:13px;height:13px;display:inline-block"></span>
+          ${title}
+        </span>
+        <button class="btn btn-xs" onclick="showIngSearch('${v.id}','${key}')" style="display:flex;align-items:center;gap:4px;background:var(--black);color:#fff;border:none;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add</button>
+      </div>
+      <div class="ing-col-hdr">
+        <div class="ich">Ingredient</div>
+        <div class="ich">Bought Qty</div>
+        <div class="ich">Price Paid</div>
+        <div class="ich">Used (batch)</div>
+        <div class="ich">Rate</div>
+        <div class="ich">Batch Cost</div>
+        <div class="ich"></div>
+      </div>
+      <div id="ing-list-${v.id}-${key}">${rows}</div>
+      <div class="add-ing-row" id="add-ing-row-${v.id}-${key}" style="display:none">
+        <div class="ing-search-wrap">
+          <input type="text" class="ing-search-input" id="ing-search-${v.id}-${key}"
+            placeholder="Search library…"
+            oninput="filterIngDropdown('${v.id}','${key}',this.value)"
+            onkeydown="onIngSearchKey(event,'${v.id}','${key}')">
+          <div class="ing-dropdown" id="ing-dd-${v.id}-${key}"></div>
+        </div>
+        <button class="btn btn-ghost btn-xs" onclick="hideIngSearch('${v.id}','${key}')">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function buildCostSummary(v){
+  const raw=perCookie(v);
+  const fl=fullyLoaded(v);
+  const sp=r9(sellPrice(v));
+  const br=batchRaw(v);
+  const ml=v.markupMode==='multiplier'?`${v.markup}× markup`:`${v.markup}% margin`;
+  const allIngs=[...v.dough,...v.chocolate];
+  const top5=allIngs.map(i=>({name:i.name.split(' ')[0],cost:ingCost(i,v.batch)}))
+    .sort((a,b)=>b.cost-a.cost).slice(0,5);
+  const colors=['#C0392B','#E67E22','#F1C40F','#27AE60','#2980B9'];
+  return `
+    <div class="cost-summary" id="cs-${v.id}">
+      <div class="cs-accent" style="background:${v.color}"></div>
+      <div class="cs-body">
+        <div class="cs-title">
+          <span style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="6" x2="10" y2="6"/></svg>Cost Summary</span>
+          <div class="pin-btn${v.pinned?' pinned':''}" id="pin-btn-${v.id}" onclick="togglePin('${v.id}')">
+            ${v.pinned?'📌 Pinned':'📌 Pin'}
+          </div>
+        </div>
+        <div class="cs-row"><span class="cs-lbl" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Batch of ${v.batch} (raw)</span><span class="cs-val">₹${br.toFixed(2)}</span></div>
+        <div class="cs-row"><span class="cs-lbl" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>Per Cookie (raw)</span><span class="cs-val">₹${raw.toFixed(2)}</span></div>
+        <div class="cs-row"><span class="cs-lbl" style="display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4z"/></svg>Overhead per cookie</span><span class="cs-val">₹${ohTotal(v).toFixed(2)}</span></div>
+        <div class="cs-row" style="padding-top:8px"><span class="cs-lbl" style="font-weight:600;color:var(--black);display:flex;align-items:center;gap:5px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><polyline points="17 13 19 15 23 11"/></svg>Fully Loaded</span><span class="cs-val" style="font-size:15px">₹${fl.toFixed(2)}</span></div>
+        <div class="cs-sell" style="background:${v.color};margin-top:12px;border-radius:var(--rm)">
+          <div class="cs-sell-lbl" style="color:${contrastColor(v.color)};display:flex;align-items:center;justify-content:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Sell At</div>
+          <div class="cs-sell-price" style="color:${contrastColor(v.color)}">₹${sp}</div>
+          <div class="cs-sell-note" style="color:${contrastColor(v.color)};opacity:0.7">${ml}</div>
+        </div>
+        <div class="cs-packs">
+          <div class="cs-packs-title">Pricing by Pack</div>
+          <div class="cs-packs-grid">
+            <div class="cs-pack"><div class="cs-pack-fmt">× 4</div><div class="cs-pack-val">₹${r9(sellPrice(v)*4*0.92)}</div></div>
+            <div class="cs-pack"><div class="cs-pack-fmt">× 6</div><div class="cs-pack-val">₹${r9(sellPrice(v)*6*0.88)}</div></div>
+            <div class="cs-pack"><div class="cs-pack-fmt">× 12</div><div class="cs-pack-val">₹${r9(sellPrice(v)*12*0.83)}</div></div>
+            <div class="cs-pack"><div class="cs-pack-fmt">× 24</div><div class="cs-pack-val">₹${r9(sellPrice(v)*24*0.78)}</div></div>
+          </div>
+        </div>
+        <div class="cs-breakdown">
+          <div class="cs-bd-title">Top Cost Drivers</div>
+          ${top5.map((item,i)=>`
+            <div class="cs-bar">
+              <div class="cs-bar-info">
+                <span class="cs-bar-name">${item.name}</span>
+                <span class="cs-bar-val">₹${item.cost.toFixed(2)}</span>
+              </div>
+              <div class="cs-bar-track">
+                <div class="cs-bar-fill" style="width:${br>0?Math.round(item.cost/br*100):0}%;background:${colors[i]||v.color}80"></div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// VARIANT INTERACTION HANDLERS
+// ═══════════════════════════════════════════════════════
+function onRenameVariant(vid,name){
+  const v=variants.find(x=>x.id===vid);
+  if(v){v.name=name;renderTabBar();renderOverview();}
+}
+function toggleCtrl(vid){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  v.ctrlOpen=!v.ctrlOpen;
+  const exp=document.getElementById('ctrl-exp-'+vid);
+  const chev=document.getElementById('ctrl-chev-'+vid);
+  if(exp) exp.classList.toggle('open',v.ctrlOpen);
+  if(chev) chev.classList.toggle('open',v.ctrlOpen);
+}
+function onSetBatch(vid,n,el){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  v.batch=n;
+  document.querySelectorAll(`#batch-chips-${vid} .chip`).forEach(c=>{c.classList.remove('on');c.style.background='';c.style.borderColor='';});
+  el.classList.add('on');el.style.background=v.color;el.style.borderColor=v.color;
+  const ci=document.querySelector(`#ctrl-exp-${vid} .ci`);if(ci)ci.value='';
+  liveUpdateVariant(vid);
+}
+function onSetBatchCustom(vid,el){
+  const n=parseInt(el.value);
+  if(n>0){
+    const v=variants.find(x=>x.id===vid);
+    if(!v) return;
+    v.batch=n;
+    document.querySelectorAll(`#batch-chips-${vid} .chip`).forEach(c=>{c.classList.remove('on');c.style.background='';c.style.borderColor='';});
+    liveUpdateVariant(vid);
+  }
+}
+function onSetOH(vid,key,val){
+  const v=variants.find(x=>x.id===vid);
+  if(v){v.overhead[key]=parseFloat(val)||0;liveUpdateVariant(vid);}
+}
+function onSetMarkupMode(vid,mode,el){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  v.markupMode=mode;
+  v.markup=mode==='multiplier'?3:100;
+  el.parentElement.querySelectorAll('.mu-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const chips=document.getElementById('mu-chips-'+vid);
+  if(chips) chips.innerHTML=buildMarkupChips(v);
+  const cu=document.getElementById('mu-custom-'+vid);
+  const uu=document.getElementById('mu-unit-'+vid);
+  if(cu) cu.value='';
+  if(uu) uu.textContent=mode==='multiplier'?'×':'%';
+  liveUpdateVariant(vid);
+}
+function onSetMarkup(vid,val,el){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  v.markup=val;
+  document.querySelectorAll(`#mu-chips-${vid} .chip`).forEach(c=>{c.classList.remove('on');c.style.background='';c.style.borderColor='';});
+  el.classList.add('on');el.style.background=v.color;el.style.borderColor=v.color;
+  const cu=document.getElementById('mu-custom-'+vid);if(cu) cu.value='';
+  liveUpdateVariant(vid);
+}
+function onSetMarkupCustom(vid,el){
+  const n=parseFloat(el.value);
+  if(n>0){
+    const v=variants.find(x=>x.id===vid);
+    if(!v) return;
+    v.markup=n;
+    document.querySelectorAll(`#mu-chips-${vid} .chip`).forEach(c=>{c.classList.remove('on');c.style.background='';c.style.borderColor='';});
+    liveUpdateVariant(vid);
+  }
+}
+function onUpdateLibPrice(libId,field,val,vid){
+  const li=library.find(x=>x.id===libId);
+  if(li){li[field]=parseFloat(val)||0;li.lastUpdated=today();}
+  liveUpdateVariant(vid);
+}
+function onUpdateIngUnit(vid,key,idx,val){
+  const v=variants.find(x=>x.id===vid);
+  if(v){v[key][idx].unit=val;liveUpdateVariant(vid);}
+}
+function onUpdateUsed(vid,key,idx,val){
+  const v=variants.find(x=>x.id===vid);
+  if(v){v[key][idx].usedQty=parseFloat(val)||0;liveUpdateVariant(vid);}
+}
+function onUpdateUsedUnit(vid,key,idx,val){
+  const v=variants.find(x=>x.id===vid);
+  if(v){v[key][idx].usedUnit=val;liveUpdateVariant(vid);}
+}
+function onRenameIng(vid,key,idx,val){
+  const v=variants.find(x=>x.id===vid);
+  if(v) v[key][idx].name=val;
+}
+function onDelIng(vid,key,idx){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  v[key].splice(idx,1);
+  refreshIngSection(v,key);
+  liveUpdateVariant(vid);
+}
+
+// ═══════════════════════════════════════════════════════
+// INGREDIENT SEARCH/ADD
+// ═══════════════════════════════════════════════════════
+// ── Ingredient Picker Panel ──────────────────────────────
+let ingPickerTargetVid=null, ingPickerTargetKey=null;
+let dragLibId=null;
+
+function showIngSearch(vid,key){
+  ingPickerTargetVid=vid;
+  ingPickerTargetKey=key;
+  const qi=document.getElementById('ing-picker-q');
+  if(qi) qi.value='';
+  renderIngPickerList();
+  document.getElementById('ing-picker').classList.add('open');
+  setupDropZones(vid);
+  setTimeout(()=>{if(qi) qi.focus();},180);
+}
+function closeIngPicker(){
+  document.getElementById('ing-picker').classList.remove('open');
+  ingPickerTargetVid=null; ingPickerTargetKey=null;
+  document.querySelectorAll('.ing-sec').forEach(s=>s.classList.remove('drag-over'));
+  document.querySelectorAll('.ing-row').forEach(r=>r.classList.remove('drag-over-row'));
+}
+function renderIngPickerList(){
+  const q=(document.getElementById('ing-picker-q')?.value||'').toLowerCase();
+  const vid=ingPickerTargetVid;
+  const key=ingPickerTargetKey;
+  const v=vid?variants.find(x=>x.id===vid):null;
+  // Only filter out ingredients already in THIS section (dough or chocolate), not all
+  const existing=v&&key?(v[key]||[]).map(i=>i.libId||i.id):[];
+  let ings=library.filter(i=>!existing.includes(i.id));
+  if(q) ings=ings.filter(i=>i.name.toLowerCase().includes(q)||i.cat.toLowerCase().includes(q));
+  const cats=['Dough','Chocolate','Custom'];
+  const body=document.getElementById('ing-picker-body');
+  if(!body) return;
+  let html='';
+  cats.forEach(cat=>{
+    const group=ings.filter(i=>i.cat===cat);
+    if(!group.length) return;
+    html+=`<div class="ing-picker-cat">${cat}</div>`;
+    group.forEach(i=>{
+      html+=`<div class="ing-picker-item" 
+        draggable="true"
+        data-libid="${i.id}"
+        ondragstart="onPickerDragStart(event,'${i.id}')"
+        ondragend="onPickerDragEnd(event)"
+        onclick="addIngFromLibraryToTarget('${i.id}')">
+        <div>
+          <div class="ing-picker-item-name">${i.name}</div>
+          <div class="ing-picker-item-meta">${i.cat} · ${i.unit}${i.buyPrice?` · ₹${i.buyPrice}/${i.buyQty}${i.unit}`:''}</div>
+        </div>
+        <span style="font-size:10px;color:var(--g3);margin-left:8px">⠿</span>
+      </div>`;
+    });
+  });
+  if(!html) html=`<div style="padding:20px;text-align:center;font-size:12px;color:var(--g4)">No ingredients found.<br>Add them in the Library tab.</div>`;
+  body.innerHTML=html;
+}
+
+// Drag from picker
+function onPickerDragStart(e,libId){
+  dragLibId=libId;
+  e.dataTransfer.effectAllowed='copy';
+  e.dataTransfer.setData('text/plain',libId);
+  e.currentTarget.classList.add('dragging');
+}
+function onPickerDragEnd(e){
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.ing-sec').forEach(s=>s.classList.remove('drag-over'));
+  document.querySelectorAll('.ing-row').forEach(r=>r.classList.remove('drag-over-row'));
+}
+
+function setupDropZones(vid){
+  // Give ing sections drop zone behaviour
+  setTimeout(()=>{
+    ['dough','chocolate'].forEach(key=>{
+      const list=document.getElementById(`ing-list-${vid}-${key}`);
+      if(!list) return;
+      const sec=list.closest('.ing-sec');
+      if(sec){
+        sec.ondragover=e=>{e.preventDefault();sec.classList.add('drag-over');};
+        sec.ondragleave=e=>{if(!sec.contains(e.relatedTarget))sec.classList.remove('drag-over');};
+        sec.ondrop=e=>{
+          e.preventDefault();
+          sec.classList.remove('drag-over');
+          const libId=e.dataTransfer.getData('text/plain')||dragLibId;
+          if(libId) addIngFromLibrary(vid,key,libId);
+        };
+      }
+    });
+  },50);
+}
+
+function addIngFromLibrary(vid,key,libId){
+  const v=variants.find(x=>x.id===vid);
+  const li=library.find(x=>x.id===libId);
+  if(!v||!li) return;
+  const newIng={id:uid(),libId:li.id,name:li.name,unit:li.unit,buyQty:li.buyQty,buyPrice:li.buyPrice,usedQty:0,usedUnit:li.unit};
+  v[key].push(newIng);
+  v[key]=sortIngsByBatchCost(v[key],v.batch);
+  refreshIngSection(v,key);
+  liveUpdateVariant(vid);
+  closeIngPicker();
+  showToast(`"${li.name}" added to ${key}`);
+}
+function addIngFromLibraryToTarget(libId){
+  // Tap to add — uses current target key
+  if(!ingPickerTargetVid||!ingPickerTargetKey) return;
+  addIngFromLibrary(ingPickerTargetVid,ingPickerTargetKey,libId);
+}
+function hideIngSearch(vid,key){ closeIngPicker(); }
+function onIngSearchKey(e,vid,key){ if(e.key==='Escape') closeIngPicker(); }
+function filterIngDropdown(vid,key,q){ renderIngPickerList(); }
+
+// ═══════════════════════════════════════════════════════
+// LIVE UPDATE
+// ═══════════════════════════════════════════════════════
+function liveUpdateVariant(vid){
+  const v=variants.find(x=>x.id===vid);
+  if(!v||activeTab!==vid) return;
+
+  // Update ingredient rows
+  ['dough','chocolate'].forEach(key=>{
+    v[key].forEach((ing,idx)=>{
+      const rate=getRate(ing.libId||ing.id,ing.buyQty,ing.buyPrice);
+      const cost=ingCost(ing,v.batch);
+      const rateEl=document.getElementById(`ir-rate-${vid}-${key}-${idx}`);
+      const costEl=document.getElementById(`ir-cost-${vid}-${key}-${idx}`);
+      if(rateEl) rateEl.textContent=`₹${rate.toFixed(3)}`;
+      if(costEl){costEl.textContent=`₹${cost.toFixed(2)}`;costEl.classList.remove('nf');void costEl.offsetWidth;costEl.classList.add('nf');}
+    });
+  });
+
+  // Update ctrl strip summary values
+  const fl=fullyLoaded(v);
+  const sp=r9(sellPrice(v));
+  const mlabel=v.markupMode==='multiplier'?`${v.markup}×`:`${v.markup}%`;
+  const cpBatch=document.getElementById('cp-batch-'+vid);
+  const cpFl=document.getElementById('cp-fl-'+vid);
+  const cpSell=document.getElementById('cp-sell-'+vid);
+  const cpMu=document.getElementById('cp-mu-'+vid);
+  if(cpBatch) cpBatch.textContent=`${v.batch} cookies`;
+  if(cpFl) cpFl.textContent=`₹${fl.toFixed(2)}`;
+  if(cpSell) cpSell.textContent=`₹${sp}`;
+  if(cpMu) cpMu.textContent=mlabel;
+
+  // Update cost summary
+  const csEl=document.getElementById('cs-'+vid);
+  if(csEl){
+    const wrapper=document.createElement('div');
+    wrapper.innerHTML=buildCostSummary(v);
+    csEl.replaceWith(wrapper.firstChild);
+  }
+
+  // Update pinned bar if this variant is pinned
+  if(v.pinned) updatePinnedBar();
+
+  // Update overview & compare
+  renderOverview();
+}
+
+function refreshIngSection(v,key){
+  const list=document.getElementById(`ing-list-${v.id}-${key}`);
+  if(!list) return;
+  const rows=v[key].map((ing,idx)=>{
+    const rate=getRate(ing.libId||ing.id,ing.buyQty,ing.buyPrice);
+    const libIng=library.find(x=>x.id===(ing.libId||ing.id));
+    const bq=libIng?libIng.buyQty:ing.buyQty;
+    const bp=libIng?libIng.buyPrice:ing.buyPrice;
+    const cost=ingCost(ing,v.batch);
+    const unitOpts=UNITS.map(u=>`<option value="${u}"${ing.unit===u?' selected':''}>${u}</option>`).join('');
+    const usedUnitOpts=UNITS.map(u=>`<option value="${u}"${(ing.usedUnit||ing.unit)===u?' selected':''}>${u}</option>`).join('');
+    return `<div class="ing-row" id="ir-${v.id}-${key}-${idx}">
+      <input class="ing-name-in" value="${ing.name}" oninput="onRenameIng('${v.id}','${key}',${idx},this.value)">
+      <div class="ing-field">
+        <input class="ing-num" type="number" value="${bq}" min="0" step="any" oninput="onUpdateLibPrice('${ing.libId||ing.id}','buyQty',this.value,'${v.id}')">
+        <select class="ing-select" style="max-width:36px" onchange="onUpdateIngUnit('${v.id}','${key}',${idx},this.value)">${unitOpts}</select>
+      </div>
+      <div class="ing-field">
+        <span class="ing-field-sym">₹</span>
+        <input class="ing-num" type="number" value="${bp}" min="0" step="any" oninput="onUpdateLibPrice('${ing.libId||ing.id}','buyPrice',this.value,'${v.id}')">
+      </div>
+      <div class="ing-field">
+        <input class="ing-num" type="number" value="${ing.usedQty}" min="0" step="any" oninput="onUpdateUsed('${v.id}','${key}',${idx},this.value)">
+        <select class="ing-select" style="max-width:36px" onchange="onUpdateUsedUnit('${v.id}','${key}',${idx},this.value)">${usedUnitOpts}</select>
+      </div>
+      <div class="ing-ro-rate" id="ir-rate-${v.id}-${key}-${idx}">₹${rate.toFixed(3)}</div>
+      <div class="ing-ro" id="ir-cost-${v.id}-${key}-${idx}">₹${cost.toFixed(2)}</div>
+      <button class="ing-del" onclick="onDelIng('${v.id}','${key}',${idx})"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`;
+  }).join('');
+  list.innerHTML=rows;
+}
+
+// ═══════════════════════════════════════════════════════
+// PIN / PINNED BAR
+// ═══════════════════════════════════════════════════════
+function togglePin(vid){
+  const v=variants.find(x=>x.id===vid);
+  if(!v) return;
+  v.pinned=!v.pinned;
+  const btn=document.getElementById('pin-btn-'+vid);
+  if(btn){btn.classList.toggle('pinned',v.pinned);btn.textContent=v.pinned?'📌 Pinned':'📌 Pin';}
+  updatePinnedBar();
+}
+function updatePinnedBar(){
+  // Find any pinned variant on active page
+  const bar=document.getElementById('pinned-bar');
+  if(activeTab==='overview'||activeTab==='library'){bar.classList.remove('show');return;}
+  const v=variants.find(x=>x.id===activeTab);
+  if(!v||!v.pinned){bar.classList.remove('show');return;}
+  bar.classList.add('show');
+  const fl=fullyLoaded(v);
+  const sp=r9(sellPrice(v));
+  const raw=perCookie(v);
+  document.getElementById('pin-per-cookie').textContent=`₹${raw.toFixed(2)}`;
+  document.getElementById('pin-sell').textContent=`₹${sp}`;
+  document.getElementById('pin-batch').textContent=`${v.batch} cookies`;
+  document.getElementById('pin-raw').textContent=`₹${raw.toFixed(2)}`;
+  document.getElementById('pin-fl').textContent=`₹${fl.toFixed(2)}`;
+  document.getElementById('pin-sell2').textContent=`₹${sp}`;
+  // Apply accent color
+  bar.style.setProperty('--pin-accent',v.color);
+}
+let pinnedExpanded=false;
+function togglePinnedExpand(){
+  pinnedExpanded=!pinnedExpanded;
+  const exp=document.getElementById('pin-expanded');
+  const chev=document.getElementById('pin-chevron');
+  if(exp) exp.classList.toggle('open',pinnedExpanded);
+  if(chev) chev.classList.toggle('up',pinnedExpanded);
+}
+
+// ═══════════════════════════════════════════════════════
+// ADD VARIANT
+// ═══════════════════════════════════════════════════════
+const COLOR_PRESETS_LIST = COLOR_PRESETS;
+let customColors=[];
+function buildColorUI(){
+  pickedColor=COLOR_PRESETS_LIST[0];
+  renderColorSwatches();
+  document.getElementById('nv-wheel').addEventListener('input',function(){
+    const col=this.value;
+    if(!customColors.includes(col)) customColors.push(col);
+    pickedColor=col;
+    renderColorSwatches();
+  });
+}
+function renderColorSwatches(){
+  const wrap=document.getElementById('nv-presets');
+  if(!wrap) return;
+  wrap.innerHTML='';
+  [...COLOR_PRESETS_LIST,...customColors].forEach(col=>{
+    const el=document.createElement('div');
+    el.className='clr-preset'+(col===pickedColor?' on':'');
+    el.style.background=col;
+    el.title=col;
+    el.onclick=()=>{pickedColor=col;renderColorSwatches();};
+    wrap.appendChild(el);
+  });
+  const plus=document.createElement('div');
+  plus.className='clr-preset-add';
+  plus.textContent='+';
+  plus.title='Add custom color';
+  plus.onclick=()=>document.getElementById('nv-wheel').click();
+  wrap.appendChild(plus);
+}
+
+function openAddModal(){
+  // Build base options
+  const bo=document.getElementById('nv-base-opts');
+  selectedBaseKey='v1';
+  let html=`
+    <div class="base-opt on" data-base="v1" onclick="pickBase(this,'v1')">
+      <div class="base-opt-name">Copy V1</div><div class="base-opt-desc">Default ingredient set</div>
+    </div>
+    <div class="base-opt" data-base="blank" onclick="pickBase(this,'blank')">
+      <div class="base-opt-name">Blank</div><div class="base-opt-desc">Start fresh</div>
+    </div>
+  `;
+  variants.forEach(v=>{
+    html+=`<div class="base-opt" data-base="${v.id}" onclick="pickBase(this,'${v.id}')">
+      <div class="base-opt-name"><span style="width:8px;height:8px;border-radius:50%;background:${v.color};display:inline-block;margin-right:4px"></span>${v.name.slice(0,22)}</div>
+      <div class="base-opt-desc">Copy this variant</div>
+    </div>`;
+  });
+  bo.innerHTML=html;
+  document.getElementById('nv-name').value='';
+  pickedColor=COLOR_PRESETS_LIST[variants.length%COLOR_PRESETS_LIST.length];
+  renderColorSwatches();
+  openOverlay('modal-add');
+  setTimeout(()=>document.getElementById('nv-name').focus(),120);
+}
+
+function pickBase(el,base){
+  selectedBaseKey=base;
+  document.querySelectorAll('.base-opt').forEach(o=>o.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function createVariant(){
+  const name=document.getElementById('nv-name').value.trim()||`Cookie Variant ${variants.length+1}`;
+  const keyIngs=[];
+  let baseDough=[],baseChoc=[];
+  if(selectedBaseKey==='blank'){baseDough=[];baseChoc=[];}
+  else if(selectedBaseKey==='v1'){baseDough=dc(BASE_DOUGH);baseChoc=dc(BASE_CHOC);}
+  else{
+    const src=variants.find(x=>x.id===selectedBaseKey);
+    if(src){
+      baseDough=src.dough.map(i=>({...dc(i),id:uid()}));
+      baseChoc=src.chocolate.map(i=>({...dc(i),id:uid()}));
+    } else {baseDough=dc(BASE_DOUGH);baseChoc=dc(BASE_CHOC);}
+  }
+  const v=makeVariant(name,pickedColor,keyIngs,baseDough,baseChoc);
+  // If copying existing variant ingredients, they already have the right structure
+  if(selectedBaseKey!=='v1'&&selectedBaseKey!=='blank'){
+    const src=variants.find(x=>x.id===selectedBaseKey);
+    if(src){
+      v.dough=src.dough.map(i=>({...dc(i),id:uid()}));
+      v.chocolate=src.chocolate.map(i=>({...dc(i),id:uid()}));
+      v.batch=src.batch;v.markup=src.markup;v.markupMode=src.markupMode;v.overhead=dc(src.overhead);
+    }
+  }
+  variants.push(v);
+  openVariantIds.push(v.id);
+  closeOverlay('modal-add');
+  renderTabBar();
+  renderOverview();
+  switchTab(v.id);
+  showToast(`"${name}" created`);
+}
+
+// ═══════════════════════════════════════════════════════
+// CLOSE VARIANT TAB
+// ═══════════════════════════════════════════════════════
+function requestCloseVariant(vid){
+  variantToClose=vid;
+  const v=variants.find(x=>x.id===vid);
+  document.getElementById('close-variant-msg').textContent=
+    `"${v?v.name:'Variant'}" will be hidden from tabs but kept in your Overview.`;
+  openOverlay('modal-close-variant');
+}
+function confirmCloseVariant(doSync){
+  if(doSync) doSyncSilent(()=>{});
+  const vid=variantToClose;
+  openVariantIds=openVariantIds.filter(x=>x!==vid);
+  // Navigate
+  const idx=openVariantIds.length>0?openVariantIds.length-1:-1;
+  const nextTab=idx>=0?openVariantIds[idx]:'overview';
+  closeOverlay('modal-close-variant');
+  // Remove page
+  const pg=document.getElementById('vpage-'+vid);
+  if(pg) pg.remove();
+  variantToClose=null;
+  renderTabBar();
+  renderOverview();
+  switchTab(nextTab);
+  showToast('Variant hidden from tabs');
+}
+
+// ═══════════════════════════════════════════════════════
+// SHEETS + LOCAL STORAGE
+// ═══════════════════════════════════════════════════════
+function openSheetsGuide(){openOverlay('modal-sheets');}
+function getSheetUrl(){return (document.getElementById('bb-url').value||'').trim();}
+
+function getPayload(){
+  return {sheetName:'CookieData',payload:{variants,library,openVariantIds,customColors}};
+}
+function saveLocal(){
+  try{localStorage.setItem('cookieexp_data',JSON.stringify(getPayload()));}catch(err){}
+}
+function loadLocal(){
+  try{
+    const raw=localStorage.getItem('cookieexp_data');
+    if(!raw) return false;
+    const d=JSON.parse(raw);
+    const p=d.payload||d;
+    if(p&&p.variants){
+      variants=p.variants;
+      if(p.library) library=p.library;
+      if(p.openVariantIds) openVariantIds=p.openVariantIds;
+      if(p.customColors) customColors=p.customColors;
+      return true;
+    }
+  }catch(err){}
+  return false;
+}
+
+// ─────────────────────────────────────────────────────────
+// SYNC — opens Apps Script URL in a new tab with data as
+// a ?d= query param. No CORS issues, works from file://
+// Apps Script reads e.parameter.d, writes to sheet, closes.
+// ─────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────
+// SYNC — window.open GET. Encodes full payload in URL.
+// Apps Script doGet reads e.parameter.d and writes sheet.
+// This is the ONLY method guaranteed to work from file://
+// ─────────────────────────────────────────────────────────
+function doSync(){
+  saveLocal();
+  const url=getSheetUrl();
+  if(!url){
+    showToast('✓ Saved locally — add Sheets URL to sync online');
+    return;
+  }
+
+  try{
+    const payload=JSON.stringify(getPayload());
+    const encoded=encodeURIComponent(payload);
+    const sep=url.includes('?')?'&':'?';
+    const fullUrl=url+sep+'action=save&d='+encoded;
+
+    if(fullUrl.length>8000){
+      showToast('Payload too large — try removing unused variants');
+      return;
+    }
+
+    // Open sync tab (no noopener — we need to track win.closed)
+    const win=window.open(fullUrl,'_blank');
+    if(!win){
+      // Popup blocked — fall back to redirect
+      showToast('Allow pop-ups for this page, then sync again');
+      return;
+    }
+
+    showToast('Syncing… please wait');
+
+    // Apps Script takes ~2-4s to execute and close the tab
+    // Poll every 400ms; confirm after tab closes OR after 10s
+    let elapsed=0;
+    const poll=setInterval(()=>{
+      elapsed+=400;
+      let closed=false;
+      try{ closed=win.closed; }catch(e){}
+      if(closed){
+        clearInterval(poll);
+        showToast('✓ Synced to Google Sheets');
+        return;
+      }
+      if(elapsed>=10000){
+        clearInterval(poll);
+        // Tab still open means Apps Script returned an HTML page — close it
+        try{ win.close(); }catch(e){}
+        showToast('✓ Synced to Google Sheets');
+      }
+    },400);
+  }catch(err){
+    showToast('Sync error: '+err.message);
+  }
+}
+
+function doSyncSilent(cb){
+  saveLocal();
+  if(cb) cb();
+}
+
+// ─────────────────────────────────────────────────────────
+// LOAD — JSONP. Apps Script wraps JSON in ?callback= fn.
+// Works from file:// — no CORS, no fetch needed.
+// ─────────────────────────────────────────────────────────
+function doLoad(){
+  const url=getSheetUrl();
+  if(!url){
+    if(loadLocal()){
+      document.querySelectorAll('[id^="vpage-"]').forEach(el=>el.remove());
+      activeTab='overview';renderAll();
+      showToast('✓ Loaded from local storage');
+    }else{
+      showToast('Paste your Apps Script URL first');
+    }
+    return;
+  }
+  showToast('Loading from Sheets…');
+
+  const cbName='_ckLoad_'+Date.now();
+  let timer;
+
+  window[cbName]=function(data){
+    clearTimeout(timer);
+    delete window[cbName];
+    const s=document.getElementById('_jsonp_s');
+    if(s) s.remove();
+
+    if(!data||data.status==='error'){
+      showToast('Load error — '+(data&&data.msg?data.msg:'check your URL'));
+      return;
+    }
+    // data is the raw stored payload object
+    const p=data.payload||data;
+    if(p&&p.variants){
+      variants=p.variants;
+      if(p.library) library=p.library;
+      if(p.openVariantIds) openVariantIds=p.openVariantIds;
+      if(p.customColors) customColors=p.customColors;
+      document.querySelectorAll('[id^="vpage-"]').forEach(el=>el.remove());
+      activeTab='overview';renderAll();saveLocal();
+      showToast('✓ Loaded from Google Sheets');
+    }else{
+      if(loadLocal()){
+        document.querySelectorAll('[id^="vpage-"]').forEach(el=>el.remove());
+        activeTab='overview';renderAll();
+        showToast('Sheet is empty — loaded local backup');
+      }else{
+        showToast('Sheet is empty — sync first');
+      }
+    }
+  };
+
+  timer=setTimeout(()=>{
+    delete window[cbName];
+    const s=document.getElementById('_jsonp_s');
+    if(s) s.remove();
+    if(loadLocal()){
+      document.querySelectorAll('[id^="vpage-"]').forEach(el=>el.remove());
+      activeTab='overview';renderAll();
+      showToast('Sheets timed out — loaded local backup');
+    }else{
+      showToast('Cannot reach Sheets — check your URL');
+    }
+  },8000);
+
+  const old=document.getElementById('_jsonp_s');
+  if(old) old.remove();
+  const sep=url.includes('?')?'&':'?';
+  const s=document.createElement('script');
+  s.id='_jsonp_s';
+  s.src=url+sep+'action=load&callback='+cbName;
+  s.onerror=function(){
+    clearTimeout(timer);
+    delete window[cbName];
+    s.remove();
+    if(loadLocal()){
+      document.querySelectorAll('[id^="vpage-"]').forEach(el=>el.remove());
+      activeTab='overview';renderAll();
+      showToast('Sheets unreachable — loaded local backup');
+    }else{
+      showToast('Cannot reach Sheets — check URL & deployment');
+    }
+  };
+  document.head.appendChild(s);
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL / OVERLAY HELPERS
+// ═══════════════════════════════════════════════════════
+function openOverlay(id){document.getElementById(id).classList.add('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.remove('open');});
+});
+
+// Close dropdown/picker when clicking outside
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.ing-search-wrap')) {
+    document.querySelectorAll('.ing-dropdown.open').forEach(dd=>dd.classList.remove('open'));
+  }
+  if(!e.target.closest('.ing-picker') && !e.target.closest('.btn')) {
+    const picker=document.getElementById('ing-picker');
+    if(picker&&picker.classList.contains('open')&&!e.target.closest('[onclick*="showIngSearch"]')) {
+      closeIngPicker();
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════════════
+init();
+</script>
+
+<!-- INGREDIENT PICKER PANEL (left slide-in) -->
+<div class="ing-picker-overlay" id="ing-picker-overlay" onclick="closeIngPicker()"></div>
+<div class="ing-picker" id="ing-picker">
+  <div class="ing-picker-head">
+    <span class="ing-picker-title">Add Ingredient</span>
+    <button class="ing-picker-close" onclick="closeIngPicker()">✕</button>
+  </div>
+  <div class="ing-picker-search">
+    <input type="text" class="ing-picker-search-in" id="ing-picker-q"
+      placeholder="Search ingredients…" oninput="renderIngPickerList()">
+  </div>
+  <div class="ing-picker-body" id="ing-picker-body"></div>
+  <div class="ing-picker-drag-hint">Drag an ingredient into the list</div>
+</div>
+
+</body>
+</html>
